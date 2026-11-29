@@ -131,9 +131,9 @@ export function Galeria({ items, alCambiar }: { items: ItemImagen[]; alCambiar: 
 
   return (
     <div>
-      <div className="d-flex justify-content-between align-items-baseline gap-2 flex-wrap">
-        <span className="form-label small fw-semibold text-secondary mb-2 d-block">Imágenes ({items.length} de {MAX_IMAGENES})</span>
-        {items.length > 1 && <small className="text-secondary">Arrastra para ordenar · la primera es la portada</small>}
+      <div className="flex justify-between items-baseline gap-2 flex-wrap">
+        <span className="form-label text-sm font-semibold text-muted-foreground mb-2 block">Imágenes ({items.length} de {MAX_IMAGENES})</span>
+        {items.length > 1 && <small className="text-muted-foreground">Arrastra para ordenar · la primera es la portada</small>}
       </div>
       <div className="galeria" ref={contenedor}>
         {items.map((it, idx) => (
@@ -149,11 +149,11 @@ export function Galeria({ items, alCambiar }: { items: ItemImagen[]; alCambiar: 
           >
             <img src={it.url} alt="" loading="lazy" draggable={false} />
             {idx === 0 ? (
-              <span className="badge text-bg-primary galeria-etiqueta">Portada</span>
+              <span className="badge bg-primary text-primary-foreground galeria-etiqueta">Portada</span>
             ) : (
               <button type="button" className="btn btn-sm btn-light galeria-etiqueta" onClick={() => portada(it.clave)} title="Hacer portada">Portada</button>
             )}
-            <button type="button" className="btn btn-sm btn-light text-danger galeria-quitar" onClick={() => quitar(it.clave)} aria-label="Quitar imagen" title="Quitar">
+            <button type="button" className="btn btn-sm btn-light text-destructive galeria-quitar" onClick={() => quitar(it.clave)} aria-label="Quitar imagen" title="Quitar">
               <Icono nombre="x" size={14} />
             </button>
           </div>
@@ -161,7 +161,7 @@ export function Galeria({ items, alCambiar }: { items: ItemImagen[]; alCambiar: 
         {libres > 0 && (
           <button type="button" className="galeria-agregar" onClick={() => entrada.current?.click()} aria-label="Agregar imágenes">
             <Icono nombre="imagen" size={26} />
-            <span className="small">Agregar</span>
+            <span className="text-sm">Agregar</span>
           </button>
         )}
       </div>
@@ -181,7 +181,7 @@ export function Galeria({ items, alCambiar }: { items: ItemImagen[]; alCambiar: 
           e.target.value = ''
         }}
       />
-      <small className="text-secondary d-block mt-1">Se reducen solas. Sin imágenes se muestra el icono del producto.</small>
+      <small className="text-muted-foreground block mt-1">Se reducen solas. Sin imágenes se muestra el icono del producto.</small>
     </div>
   )
 }

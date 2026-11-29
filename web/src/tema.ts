@@ -39,21 +39,15 @@ function luminancia([r, g, b]: Rgb) {
 /** texto claro u oscuro según qué tan claro es el fondo, para que se lea en cualquier color elegido */
 export const textoSobre = (hex: string) => (luminancia(aRgb(hex)) > 0.4 ? '#1A1410' : '#FFFFFF')
 
-/** Variables de Bootstrap y propias para un color de acento. En modo oscuro el color se aclara para leerse sobre fondo oscuro. */
+/** Variables del tema para un color de acento. En modo oscuro el color se aclara para leerse sobre fondo oscuro. */
 export function variablesDeAcento(hex: string, oscuro: boolean): Record<string, string> {
   const base = aRgb(esHex(hex) ? hex : COLOR_MARCA_POR_DEFECTO)
   const c = oscuro ? mezclar(base, [255, 255, 255], 0.26) : base
   const h = aHex(c)
-  const rgb = c.map(Math.round).join(', ')
   return {
-    '--bs-primary': h,
-    '--bs-primary-rgb': rgb,
-    '--bs-link-color': h,
-    '--bs-link-color-rgb': rgb,
-    '--bs-focus-ring-color': `rgba(${rgb}, .3)`,
-    '--on-primary': textoSobre(h),
+    '--primary': h,
+    '--primary-foreground': textoSobre(h),
     '--primary-hover': aHex(mezclar(c, [0, 0, 0], 0.14)),
-    '--primary-active': aHex(mezclar(c, [0, 0, 0], 0.26)),
   }
 }
 
@@ -100,10 +94,11 @@ export const modoOscuro = (t: Tema = tema) => t.modo === 'oscuro' || (t.modo ===
 export function aplicarTema() {
   const raiz = document.documentElement
   const oscuro = modoOscuro()
-  raiz.setAttribute('data-bs-theme', oscuro ? 'dark' : 'light')
+  raiz.classList.toggle('dark', oscuro)
+  raiz.style.colorScheme = oscuro ? 'dark' : 'light'
   const vars = variablesDeAcento(tema.acento ?? marca, oscuro)
   for (const [k, v] of Object.entries(vars)) raiz.style.setProperty(k, v)
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', vars['--bs-primary'])
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', vars['--primary'])
   version++
   oyentes.forEach((f) => f())
 }

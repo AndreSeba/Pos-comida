@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { mensajeError } from './api'
-import { Icono } from './Icono'
+import { CircleAlert, CircleCheck, TriangleAlert } from 'lucide-react'
+import { Button } from './components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './components/ui/dialog'
+import { cn } from './lib/utils'
 import { fijarMarca } from './tema'
 import type { Config } from './types'
 
@@ -56,34 +59,27 @@ function Confirmacion() {
     },
     [actual],
   )
-  useEffect(() => {
-    if (!actual) return
-    const f = (e: KeyboardEvent) => e.key === 'Escape' && responder(false)
-    document.addEventListener('keydown', f)
-    return () => document.removeEventListener('keydown', f)
-  }, [actual, responder])
-  if (!actual) return null
-  const peligro = (actual.tono ?? 'peligro') === 'peligro'
+  const peligro = (actual?.tono ?? 'peligro') === 'peligro'
   return (
-    <div className="modal d-block modal-fondo confirmar-fondo" role="alertdialog" aria-modal="true" aria-labelledby="confirmar-titulo" onClick={() => responder(false)}>
-      <div className="modal-dialog modal-dialog-centered confirmar-dialogo" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-content confirmar-tarjeta text-center">
-          <div className={'confirmar-icono ' + (peligro ? 'peligro' : 'aviso')}>
-            <Icono nombre="alerta" size={30} />
-          </div>
-          <h5 id="confirmar-titulo" className="mb-2">{actual.titulo}</h5>
-          {actual.mensaje && <p className="text-secondary mb-0 confirmar-texto">{actual.mensaje}</p>}
-          <div className="d-grid gap-2 mt-4">
-            <button type="button" autoFocus className={'btn btn-lg ' + (peligro ? 'btn-danger' : 'btn-primary')} onClick={() => responder(true)}>
-              {actual.aceptar ?? 'Aceptar'}
-            </button>
-            <button type="button" className="btn btn-lg btn-outline-secondary" onClick={() => responder(false)}>
-              {actual.rechazar ?? 'Volver'}
-            </button>
-          </div>
+    <Dialog open={!!actual} onOpenChange={(abierto) => !abierto && responder(false)}>
+      <DialogContent cerrar={false} className="max-w-sm items-center gap-0 rounded-2xl p-7 text-center" onOpenAutoFocus={(e) => e.preventDefault()}>
+        <div className={cn('mx-auto mb-4 grid size-16 place-items-center rounded-full', peligro ? 'bg-destructive/15 text-destructive' : 'bg-primary/15 text-primary')}>
+          <TriangleAlert className="size-8" />
         </div>
-      </div>
-    </div>
+        <DialogHeader className="items-center pr-0">
+          <DialogTitle className="text-lg leading-snug">{actual?.titulo}</DialogTitle>
+          {actual?.mensaje && <DialogDescription className="confirmar-texto">{actual.mensaje}</DialogDescription>}
+        </DialogHeader>
+        <DialogFooter className="mt-6 w-full flex-col-reverse gap-2 sm:flex-col">
+          <Button size="lg" variant={peligro ? 'destructive' : 'default'} className="w-full" autoFocus onClick={() => responder(true)}>
+            {actual?.aceptar ?? 'Aceptar'}
+          </Button>
+          <Button size="lg" variant="outline" className="w-full" onClick={() => responder(false)}>
+            {actual?.rechazar ?? 'Volver'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -102,39 +98,34 @@ export function Avisos() {
   return (
     <>
       <Confirmacion />
-    <div className="toast-container position-fixed top-0 start-50 translate-middle-x p-3 avisos" aria-live="polite">
-      {lista.map((a) => (
-        <div key={a.id} className={'toast show border-0 mb-2 ' + (a.tipo === 'ok' ? 'text-bg-success' : 'text-bg-danger')} role="alert">
-          <div className="toast-body d-flex align-items-center gap-2 fw-semibold">
-            <Icono nombre={a.tipo === 'ok' ? 'check' : 'alerta'} size={18} /> {a.texto}
+      <div className="avisos fixed left-1/2 top-0 flex w-[min(92vw,420px)] -translate-x-1/2 flex-col gap-2 p-3" aria-live="polite">
+        {lista.map((a) => (
+          <div
+            key={a.id}
+            role="alert"
+            className={cn('aviso-item flex items-center gap-2 rounded-lg border px-4 py-3 text-sm font-medium shadow-lg backdrop-blur', a.tipo === 'ok' ? 'border-success/30 bg-card text-foreground' : 'border-destructive/40 bg-card text-foreground')}
+          >
+            {a.tipo === 'ok' ? <CircleCheck className="size-5 shrink-0 text-success" /> : <CircleAlert className="size-5 shrink-0 text-destructive" />}
+            <span>{a.texto}</span>
           </div>
-        </div>
-      ))}
-    </div>
+        ))}
+      </div>
     </>
   )
 }
 
-/* ------------------------------ ventana modal (clases de Bootstrap, sin su JavaScript) ------------------------------ */
+/* ------------------------------ ventana modal (Radix: foco, Escape y lectores de pantalla ya resueltos) ------------------------------ */
 export function Modal({ titulo, onCerrar, children, pie }: { titulo: string; onCerrar: () => void; children: ReactNode; pie?: ReactNode }) {
-  useEffect(() => {
-    const f = (e: KeyboardEvent) => e.key === 'Escape' && onCerrar()
-    document.addEventListener('keydown', f)
-    return () => document.removeEventListener('keydown', f)
-  }, [onCerrar])
   return (
-    <div className="modal d-block modal-fondo" tabIndex={-1} role="dialog" aria-modal="true" aria-label={titulo} onClick={onCerrar}>
-      <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-content">
-          <div className="modal-header">
-            <h5 className="modal-title">{titulo}</h5>
-            <button type="button" className="btn-close" aria-label="Cerrar" onClick={onCerrar} />
-          </div>
-          <div className="modal-body">{children}</div>
-          {pie && <div className="modal-footer">{pie}</div>}
-        </div>
-      </div>
-    </div>
+    <Dialog open onOpenChange={(abierto) => !abierto && onCerrar()}>
+      <DialogContent className="max-w-xl" aria-describedby={undefined}>
+        <DialogHeader>
+          <DialogTitle>{titulo}</DialogTitle>
+        </DialogHeader>
+        <div>{children}</div>
+        {pie && <DialogFooter>{pie}</DialogFooter>}
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -180,11 +171,11 @@ export function useCarga<T>(fn: () => Promise<T>, deps: unknown[] = []) {
 export function Estado({ cargando, error, onReintentar }: { cargando: boolean; error: string; onReintentar: () => void }) {
   if (error)
     return (
-      <div className="card shadow-sm mb-3 p-3">
-        <p className="text-danger fw-semibold">{error}</p>
+      <div className="card shadow-sm mb-4 p-4">
+        <p className="text-destructive font-semibold">{error}</p>
         <button className="btn btn-outline-secondary" onClick={onReintentar}>Reintentar</button>
       </div>
     )
-  if (cargando) return <p className="text-center text-secondary py-4">Cargando…</p>
+  if (cargando) return <p className="text-center text-muted-foreground py-6">Cargando…</p>
   return null
 }

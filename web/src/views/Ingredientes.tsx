@@ -80,34 +80,34 @@ export default function Ingredientes({ cat }: { cat: Catalogo }) {
 
   return (
     <>
-      <section className="card shadow-sm mb-3 p-3">
-        <h3 className="h5">{editId ? 'Editar ingrediente' : 'Nuevo ingrediente'}</h3>
-        <p className="text-secondary">Anota lo que compras y cuánto pagaste; el costo por gramo, ml o unidad se calcula solo.</p>
-        <div className="row g-3 my-1">
-          <label className="col-12"><span className="form-label small fw-semibold text-secondary mb-1">Nombre</span>
+      <section className="card shadow-sm mb-4 p-4">
+        <h3 className="text-lg font-semibold">{editId ? 'Editar ingrediente' : 'Nuevo ingrediente'}</h3>
+        <p className="text-muted-foreground">Anota lo que compras y cuánto pagaste; el costo por gramo, ml o unidad se calcula solo.</p>
+        <div className="grid grid-cols-12 gap-4 my-1">
+          <label className="col-span-12"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">Nombre</span>
             <input className="form-control" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Carne molida" />
           </label>
-          <label className="col-12 col-sm-6 col-md-4"><span className="form-label small fw-semibold text-secondary mb-1">Compré</span>
+          <label className="col-span-12 sm:col-span-6 md:col-span-4"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">Compré</span>
             <input className="form-control" inputMode="decimal" value={cant} onChange={(e) => setCant(e.target.value)} />
           </label>
-          <label className="col-12 col-sm-6 col-md-4"><span className="form-label small fw-semibold text-secondary mb-1">Unidad</span>
+          <label className="col-span-12 sm:col-span-6 md:col-span-4"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">Unidad</span>
             <select className="form-select" value={unidad} onChange={(e) => setUnidad(e.target.value as UnidadCompra)}>
               {UNIDADES.map((u) => <option key={u} value={u}>{ETIQ[u]}</option>)}
             </select>
           </label>
-          <label className="col-12 col-sm-6 col-md-4"><span className="form-label small fw-semibold text-secondary mb-1">Pagué ({m})</span>
+          <label className="col-span-12 sm:col-span-6 md:col-span-4"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">Pagué ({m})</span>
             <input className="form-control" inputMode="decimal" value={precio} onChange={(e) => setPrecio(e.target.value)} placeholder="70" />
           </label>
           {!editId && (
-            <label className="col-12 col-sm-6"><span className="form-label small fw-semibold text-secondary mb-1">Tengo ahora ({unidad}) · opcional</span>
+            <label className="col-span-12 sm:col-span-6"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">Tengo ahora ({unidad}) · opcional</span>
               <input className="form-control" inputMode="decimal" value={stockIni} onChange={(e) => setStockIni(e.target.value)} placeholder="Lo que hay hoy en el local" />
             </label>
           )}
-          <label className="col-12 col-sm-6"><span className="form-label small fw-semibold text-secondary mb-1">Avisar cuando quede menos de ({unidad}) · opcional</span>
+          <label className="col-span-12 sm:col-span-6"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">Avisar cuando quede menos de ({unidad}) · opcional</span>
             <input className="form-control" inputMode="decimal" value={stockMin} onChange={(e) => setStockMin(e.target.value)} placeholder="0 = sin aviso" />
           </label>
         </div>
-        <div className="d-flex align-items-center gap-2 mt-2">
+        <div className="flex items-center gap-2 mt-2">
           <button className="btn btn-primary" onClick={() => void guardar()} disabled={!nombre.trim() || guardando}>
             {editId ? 'Guardar cambios' : 'Agregar'}
           </button>
@@ -115,25 +115,25 @@ export default function Ingredientes({ cat }: { cat: Catalogo }) {
         </div>
       </section>
 
-      <section className="card shadow-sm mb-3 p-3">
-        <div className="d-flex justify-content-between align-items-center gap-2">
-          <h3 className="h5">Ingredientes ({lista.length})</h3>
+      <section className="card shadow-sm mb-4 p-4">
+        <div className="flex justify-between items-center gap-2">
+          <h3 className="text-lg font-semibold">Ingredientes ({lista.length})</h3>
           <input className="form-control search" placeholder="Buscar…" value={busca} onChange={(e) => setBusca(e.target.value)} />
         </div>
-        {!lista.length && <p className="text-center text-secondary py-4">No hay ingredientes</p>}
+        {!lista.length && <p className="text-center text-muted-foreground py-6">No hay ingredientes</p>}
         <div className="list-group list-group-flush">
           {pag.visibles.map((i) => {
             const cu = costoUnitario(i)
             return (
-              <div key={i.id} className="list-group-item d-flex justify-content-between align-items-center gap-3 px-0 bg-transparent">
+              <div key={i.id} className="list-group-item flex justify-between items-center gap-4 px-0 bg-transparent">
                 <div>
                   <strong>{i.nombre}</strong>
-                  <small className="text-secondary"> · {i.cantidad} {i.unidad} por {money(i.precio, m)}</small>
-                  <div className="text-secondary small">
+                  <small className="text-muted-foreground"> · {i.cantidad} {i.unidad} por {money(i.precio, m)}</small>
+                  <div className="text-muted-foreground text-sm">
                     {i.unidad === 'u' ? `${money(cu, m)} c/u` : `${money(cu * 1000, m)} por ${i.unidad === 'g' ? 'kg' : 'litro'}`} · usado en {usos(i.id)} producto(s)
                   </div>
                 </div>
-                <div className="d-flex align-items-center gap-2 mt-2">
+                <div className="flex items-center gap-2 mt-2">
                   <button className="btn btn-sm btn-outline-secondary" onClick={() => editar(i)}>Editar</button>
                   <button className="btn btn-sm btn-outline-danger" onClick={() => void borrar(i)} aria-label={`Borrar ${i.nombre}`}><Icono nombre="x" size={16} /></button>
                 </div>

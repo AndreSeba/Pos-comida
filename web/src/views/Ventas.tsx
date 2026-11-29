@@ -258,14 +258,14 @@ export default function Ventas({ sesion, onSalir }: { sesion: Sesion; onSalir: (
 
   return (
     <div className="pos">
-      <header className="navbar sticky-top bg-body border-bottom px-3 py-2 flex-nowrap justify-content-between gap-2">
-        <div className="text-truncate d-flex align-items-center gap-2">
+      <header className="navbar sticky top-0 z-20 bg-background border-b px-4 py-2 flex-nowrap justify-between gap-2">
+        <div className="truncate flex items-center gap-2">
           {cfg?.logo && <LogoNegocio logo={cfg.logo} tam={30} />}
-          <span className="text-truncate"><strong>{cfg?.negocio ?? ''}</strong><span className="text-secondary"> · {sesion.nombre}</span></span>
+          <span className="truncate"><strong>{cfg?.negocio ?? ''}</strong><span className="text-muted-foreground"> · {sesion.nombre}</span></span>
         </div>
-        <div className="d-flex align-items-center gap-2 flex-shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           {puedeTurno && (
-            <button className="btn btn-sm btn-outline-secondary text-nowrap" onClick={() => { setVerTurno(true); void turno.recargar() }}>
+            <button className="btn btn-sm btn-outline-secondary whitespace-nowrap" onClick={() => { setVerTurno(true); void turno.recargar() }}>
               Turno · {money(t?.total ?? 0, m)}
             </button>
           )}
@@ -276,24 +276,24 @@ export default function Ventas({ sesion, onSalir }: { sesion: Sesion; onSalir: (
       </header>
 
       {hayVistas && (
-        <nav className="nav nav-pills nav-fill px-2 py-1 bg-body border-bottom gap-1 pos-vistas" aria-label="Secciones">
+        <nav className="nav nav-pills nav-fill px-2 py-1 bg-background border-b gap-1 pos-vistas" aria-label="Secciones">
           <button className={'nav-link' + (vistaActual === 'vender' ? ' active' : '')} onClick={() => setVista('vender')}>
             {editando ? `Pedido #${editando.numero}` : 'Vender'}
           </button>
           {pedidosOn && (
             <button className={'nav-link' + (vistaActual === 'pedidos' ? ' active' : '')} onClick={() => setVista('pedidos')}>
-              Pedidos {nPedidos > 0 && <span className="badge rounded-pill text-bg-danger ms-1">{nPedidos}</span>}
-              {nPorConfirmar > 0 && <span className="badge rounded-pill text-bg-warning ms-1" title="Pedidos de clientes esperando que los aceptes">{nPorConfirmar} por aceptar</span>}
+              Pedidos {nPedidos > 0 && <span className="badge rounded-full bg-destructive text-white ml-1">{nPedidos}</span>}
+              {nPorConfirmar > 0 && <span className="badge rounded-full bg-warning text-black ml-1" title="Pedidos de clientes esperando que los aceptes">{nPorConfirmar} por aceptar</span>}
             </button>
           )}
           {pedidosOn && (
             <button className={'nav-link' + (vistaActual === 'mesas' ? ' active' : '')} onClick={() => setVista('mesas')}>
-              Mesas {nSolicitudes > 0 && <span className="badge rounded-pill text-bg-warning ms-1" title="Clientes esperando que los dejes entrar">{nSolicitudes} quieren entrar</span>}
+              Mesas {nSolicitudes > 0 && <span className="badge rounded-full bg-warning text-black ml-1" title="Clientes esperando que los dejes entrar">{nSolicitudes} quieren entrar</span>}
             </button>
           )}
           {entregasOn && (
             <button className={'nav-link' + (vistaActual === 'entregas' ? ' active' : '')} onClick={() => setVista('entregas')}>
-              Entregas {nEntregas > 0 && <span className="badge rounded-pill text-bg-danger ms-1">{nEntregas}</span>}
+              Entregas {nEntregas > 0 && <span className="badge rounded-full bg-destructive text-white ml-1">{nEntregas}</span>}
             </button>
           )}
         </nav>
@@ -321,31 +321,31 @@ export default function Ventas({ sesion, onSalir }: { sesion: Sesion; onSalir: (
             {sinFuncion && (
               <div className="alert alert-warning">Los pedidos abiertos no están activados. Pídele al administrador que los active en Ajustes.</div>
             )}
-            <div className="d-flex gap-2 overflow-auto pb-2">
+            <div className="flex gap-2 overflow-auto pb-2">
               {categorias.map((c) => (
-                <button key={c} className={'btn btn-sm rounded-pill flex-shrink-0 ' + (c === cat ? 'btn-primary' : 'btn-outline-secondary')} onClick={() => setCat(c)}>
+                <button key={c} className={'btn btn-sm rounded-full shrink-0 ' + (c === cat ? 'btn-primary' : 'btn-outline-secondary')} onClick={() => setCat(c)}>
                   {c}
                 </button>
               ))}
-              <button className="btn btn-sm btn-outline-secondary rounded-pill flex-shrink-0" onClick={() => void menu.recargar()} aria-label="Actualizar menú">
+              <button className="btn btn-sm btn-outline-secondary rounded-full shrink-0" onClick={() => void menu.recargar()} aria-label="Actualizar menú">
                 <Icono nombre="refrescar" size={18} />
               </button>
             </div>
 
             <Estado cargando={menu.cargando && !menu.datos} error={menu.error} onReintentar={menu.recargar} />
-            {menu.datos && !productos.length && <p className="text-center text-secondary py-4">Aún no hay productos. Pídele al administrador que los cree.</p>}
+            {menu.datos && !productos.length && <p className="text-center text-muted-foreground py-6">Aún no hay productos. Pídele al administrador que los cree.</p>}
 
-            <div className="row row-cols-2 row-cols-sm-3 row-cols-xl-4 g-2 mt-1">
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2 mt-1">
               {visibles.map((p) => {
                 const n = carrito[p.id] || 0
                 return (
                   <div key={p.id} className="col">
-                    <button className={'tile card shadow-sm w-100 h-100 align-items-center justify-content-center text-center' + (n ? ' sel' : '')} onClick={() => cambiar(p.id, 1)}>
+                    <button className={'tile card shadow-sm w-full h-full items-center justify-center text-center' + (n ? ' sel' : '')} onClick={() => cambiar(p.id, 1)}>
                       {p.fotoUrl ? <img className="tile-foto" src={p.fotoUrl} alt="" loading="lazy" /> : <Icono nombre={p.icono} size={40} className="text-primary" />}
-                      <span className="fw-bold">{p.nombre}</span>
-                      <span className="text-secondary fw-semibold">{money(p.precio, m)}</span>
-                      {n > 0 && <span className="badge rounded-pill text-bg-primary position-absolute top-0 end-0 m-2 fs-6">{n}</span>}
-                      {p.agotado && <span className="badge text-bg-danger position-absolute top-0 start-0 m-2">Agotado</span>}
+                      <span className="font-bold">{p.nombre}</span>
+                      <span className="text-muted-foreground font-semibold">{money(p.precio, m)}</span>
+                      {n > 0 && <span className="badge rounded-full bg-primary text-primary-foreground absolute top-0 right-0 m-2 text-base">{n}</span>}
+                      {p.agotado && <span className="badge bg-destructive text-white absolute top-0 left-0 m-2">Agotado</span>}
                     </button>
                   </div>
                 )
@@ -353,63 +353,63 @@ export default function Ventas({ sesion, onSalir }: { sesion: Sesion; onSalir: (
             </div>
           </section>
 
-          <aside className={'ticket bg-body' + (verCarrito ? ' abierto' : '')}>
-            <div className="d-flex justify-content-between align-items-center p-3 border-bottom">
+          <aside className={'ticket bg-background' + (verCarrito ? ' abierto' : '')}>
+            <div className="flex justify-between items-center p-4 border-b">
               <strong>{editando ? `Pedido #${editando.numero}` : 'Pedido'}</strong>
-              <button className="btn btn-sm btn-outline-secondary d-md-none" onClick={() => setVerCarrito(false)}>Cerrar</button>
+              <button className="btn btn-sm btn-outline-secondary md:hidden" onClick={() => setVerCarrito(false)}>Cerrar</button>
             </div>
-            <div className="flex-grow-1 overflow-auto px-3">
-              {!lineas.length && <p className="text-center text-secondary py-4">Toca un producto para agregarlo</p>}
+            <div className="grow overflow-auto px-4">
+              {!lineas.length && <p className="text-center text-muted-foreground py-6">Toca un producto para agregarlo</p>}
               {lineas.map(({ producto, cantidad }) => (
-                <div key={producto.id} className="d-flex align-items-center gap-2 py-2 border-bottom">
-                  <div className="flex-grow-1 min-w-0">
+                <div key={producto.id} className="flex items-center gap-2 py-2 border-b">
+                  <div className="grow min-w-0">
                     {producto.nombre}
-                    <small className="d-block text-secondary">{money(producto.precio, m)}</small>
+                    <small className="block text-muted-foreground">{money(producto.precio, m)}</small>
                   </div>
                   <div className="btn-group qty" role="group" aria-label={`Cantidad de ${producto.nombre}`}>
                     <button className="btn btn-outline-secondary" onClick={() => cambiar(producto.id, -1)} aria-label="Quitar uno"><Icono nombre="menos" size={16} /></button>
-                    <span className="btn btn-outline-secondary disabled opacity-100 fw-bold">{cantidad}</span>
+                    <span className="btn btn-outline-secondary disabled opacity-100 font-bold">{cantidad}</span>
                     <button className="btn btn-outline-secondary" onClick={() => cambiar(producto.id, 1)} aria-label="Agregar uno"><Icono nombre="mas" size={16} /></button>
                   </div>
-                  <div className="fw-bold text-end linea-total">{money(producto.precio * cantidad, m)}</div>
+                  <div className="font-bold text-right linea-total">{money(producto.precio * cantidad, m)}</div>
                 </div>
               ))}
             </div>
-            <div className="p-3 border-top">
+            <div className="p-4 border-t">
               {hayVistas && (
-                <div className="row g-2 mb-2">
-                  <div className="col-12">
+                <div className="grid grid-cols-12 gap-2 mb-2">
+                  <div className="col-span-12">
                     <input className="form-control" aria-label="Mesa o nombre" value={etiqueta} maxLength={40} placeholder="Mesa o nombre (opcional)" onChange={(e) => setEtiqueta(e.target.value)} />
                   </div>
                   {pedidosOn && (
-                    <div className="col-12">
+                    <div className="col-span-12">
                       <input className="form-control" aria-label="Nota del pedido" value={nota} maxLength={200} placeholder="Nota: sin cebolla, para llevar…" onChange={(e) => setNota(e.target.value)} />
                     </div>
                   )}
                 </div>
               )}
-              <div className="d-flex justify-content-between fs-4 mb-2"><span>Total</span><strong>{money(total, m)}</strong></div>
-              <div className="d-flex align-items-center gap-2">
+              <div className="flex justify-between text-2xl mb-2"><span>Total</span><strong>{money(total, m)}</strong></div>
+              <div className="flex items-center gap-2">
                 {editando ? (
                   <>
                     <button className="btn btn-outline-secondary" onClick={() => { limpiar(); setVista('pedidos') }}>Cerrar</button>
-                    <button className={'btn flex-grow-1 ' + (puedeCobrar ? 'btn-outline-primary' : 'btn-primary')} disabled={!lineas.length || enviando} onClick={() => void guardarYSalir()}>
+                    <button className={'btn grow ' + (puedeCobrar ? 'btn-outline-primary' : 'btn-primary')} disabled={!lineas.length || enviando} onClick={() => void guardarYSalir()}>
                       Guardar cambios
                     </button>
                     {puedeCobrar && (
-                      <button className="btn btn-primary flex-grow-1" disabled={!lineas.length || enviando} onClick={() => void empezarCobroDesdeCarrito()}>Cobrar</button>
+                      <button className="btn btn-primary grow" disabled={!lineas.length || enviando} onClick={() => void empezarCobroDesdeCarrito()}>Cobrar</button>
                     )}
                   </>
                 ) : (
                   <>
                     <button className="btn btn-outline-secondary" disabled={!lineas.length} onClick={limpiar}>Vaciar</button>
                     {pedidosOn && (
-                      <button className={'btn flex-grow-1 ' + (puedeCobrar ? 'btn-outline-primary' : 'btn-primary')} disabled={!lineas.length || enviando} onClick={() => void guardarYSalir()}>
+                      <button className={'btn grow ' + (puedeCobrar ? 'btn-outline-primary' : 'btn-primary')} disabled={!lineas.length || enviando} onClick={() => void guardarYSalir()}>
                         {puedeCobrar ? 'Guardar pedido' : 'Enviar pedido'}
                       </button>
                     )}
                     {puedeCobrar && (
-                      <button className="btn btn-primary flex-grow-1" disabled={!lineas.length} onClick={() => void empezarCobroDesdeCarrito()}>Cobrar</button>
+                      <button className="btn btn-primary grow" disabled={!lineas.length} onClick={() => void empezarCobroDesdeCarrito()}>Cobrar</button>
                     )}
                   </>
                 )}
@@ -420,7 +420,7 @@ export default function Ventas({ sesion, onSalir }: { sesion: Sesion; onSalir: (
       )}
 
       {vistaActual === 'vender' && unidades > 0 && !verCarrito && (
-        <button className="fab btn btn-primary btn-lg shadow d-md-none d-flex align-items-center justify-content-center gap-2" onClick={() => setVerCarrito(true)}>
+        <button className="fab btn btn-primary btn-lg shadow-md md:hidden flex items-center justify-center gap-2" onClick={() => setVerCarrito(true)}>
           <Icono nombre="recibo" size={22} /> Ver pedido ({unidades}) · {money(total, m)}
         </button>
       )}
@@ -445,16 +445,16 @@ export default function Ventas({ sesion, onSalir }: { sesion: Sesion; onSalir: (
 
       {verTurno && (
         <Modal titulo="Mi turno de hoy" onCerrar={() => setVerTurno(false)} pie={<button className="btn btn-primary" onClick={() => setVerTurno(false)}>Cerrar</button>}>
-          <p className="display-6 fw-bold mb-0">{money(t?.total ?? 0, m)}</p>
-          <p className="text-secondary">{t?.cantidad ?? 0} ventas</p>
+          <p className="text-4xl font-bold font-bold mb-0">{money(t?.total ?? 0, m)}</p>
+          <p className="text-muted-foreground">{t?.cantidad ?? 0} ventas</p>
           <div className="list-group list-group-flush">
             {t?.ventas.map((v) => (
-              <div key={v.id} className="list-group-item d-flex justify-content-between align-items-center gap-3 px-0 bg-transparent">
+              <div key={v.id} className="list-group-item flex justify-between items-center gap-4 px-0 bg-transparent">
                 <span>{horaCorta(v.fecha)} · {v.etiqueta ? `${v.etiqueta} · ` : ''}{v.items.reduce((s, i) => s + i.cantidad, 0)} items · {pagosTexto(v, m)}</span>
                 <strong>{money(v.total, m)}</strong>
               </div>
             ))}
-            {t && !t.ventas.length && <p className="text-center text-secondary py-4">Todavía no hay ventas hoy</p>}
+            {t && !t.ventas.length && <p className="text-center text-muted-foreground py-6">Todavía no hay ventas hoy</p>}
           </div>
         </Modal>
       )}

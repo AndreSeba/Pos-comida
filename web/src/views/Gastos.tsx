@@ -60,21 +60,21 @@ export default function Gastos({ moneda: m }: { moneda: string }) {
 
   return (
     <>
-      <section className="card shadow-sm mb-3 p-3">
-        <h3 className="h5">Anotar un gasto</h3>
-        <div className="row g-3 my-1">
-          <label className="col-12"><span className="form-label small fw-semibold text-secondary mb-1">¿En qué gastaste?</span>
+      <section className="card shadow-sm mb-4 p-4">
+        <h3 className="text-lg font-semibold">Anotar un gasto</h3>
+        <div className="grid grid-cols-12 gap-4 my-1">
+          <label className="col-span-12"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">¿En qué gastaste?</span>
             <input className="form-control" value={concepto} onChange={(e) => setConcepto(e.target.value)} placeholder="Compra de carne, alquiler, gas…" />
           </label>
-          <label className="col-12 col-sm-6 col-md-4"><span className="form-label small fw-semibold text-secondary mb-1">Monto ({m})</span>
+          <label className="col-span-12 sm:col-span-6 md:col-span-4"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">Monto ({m})</span>
             <input className="form-control" inputMode="decimal" value={monto} onChange={(e) => setMonto(e.target.value)} placeholder="0" />
           </label>
-          <label className="col-12 col-sm-6 col-md-4"><span className="form-label small fw-semibold text-secondary mb-1">Categoría</span>
+          <label className="col-span-12 sm:col-span-6 md:col-span-4"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">Categoría</span>
             <select className="form-select" value={categoria} onChange={(e) => setCategoria(e.target.value)}>
               {categorias.map((c) => <option key={c}>{c}</option>)}
             </select>
           </label>
-          <label className="col-12 col-sm-6 col-md-4"><span className="form-label small fw-semibold text-secondary mb-1">Fecha</span>
+          <label className="col-span-12 sm:col-span-6 md:col-span-4"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">Fecha</span>
             <input className="form-control" type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
           </label>
         </div>
@@ -85,32 +85,32 @@ export default function Gastos({ moneda: m }: { moneda: string }) {
 
       {g.datos && (
         <>
-          <section className="card shadow-sm mb-3 p-3">
-            <h3 className="h5">Este mes: {money(totalMes, m)}</h3>
-            <div className="d-flex flex-wrap gap-2">
+          <section className="card shadow-sm mb-4 p-4">
+            <h3 className="text-lg font-semibold">Este mes: {money(totalMes, m)}</h3>
+            <div className="flex flex-wrap gap-2">
               {[...porCat.entries()].sort((a, b) => b[1] - a[1]).map(([c, v]) => (
-                <span key={c} className="badge rounded-pill text-bg-secondary fs-6 fw-semibold">{c}: {money(v, m)}</span>
+                <span key={c} className="badge rounded-full bg-muted-foreground text-background text-base font-semibold">{c}: {money(v, m)}</span>
               ))}
-              {!porCat.size && <p className="text-center text-secondary py-4">Sin gastos este mes</p>}
+              {!porCat.size && <p className="text-center text-muted-foreground py-6">Sin gastos este mes</p>}
             </div>
           </section>
 
-          <section className="card shadow-sm mb-3 p-3">
-            <h3 className="h5">Últimos gastos</h3>
+          <section className="card shadow-sm mb-4 p-4">
+            <h3 className="text-lg font-semibold">Últimos gastos</h3>
             <div className="list-group list-group-flush">
               {pag.visibles.map((x) => (
-                <div key={x.id} className="list-group-item d-flex justify-content-between align-items-center gap-3 px-0 bg-transparent">
+                <div key={x.id} className="list-group-item flex justify-between items-center gap-4 px-0 bg-transparent">
                   <div>
                     <strong>{x.concepto}</strong>
-                    <div className="text-secondary small">{fechaCorta(x.fecha)} · {x.categoria}</div>
+                    <div className="text-muted-foreground text-sm">{fechaCorta(x.fecha)} · {x.categoria}</div>
                   </div>
-                  <div className="d-flex align-items-center gap-2 mt-2">
+                  <div className="flex items-center gap-2 mt-2">
                     <strong>{money(x.monto, m)}</strong>
                     <button className="btn btn-sm btn-outline-danger" onClick={() => void borrar(x)} aria-label={`Borrar ${x.concepto}`}><Icono nombre="x" size={16} /></button>
                   </div>
                 </div>
               ))}
-              {!lista.length && <p className="text-center text-secondary py-4">Aún no anotaste gastos</p>}
+              {!lista.length && <p className="text-center text-muted-foreground py-6">Aún no anotaste gastos</p>}
             </div>
             <Paginador p={pag} />
           </section>

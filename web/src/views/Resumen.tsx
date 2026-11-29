@@ -9,11 +9,11 @@ const DIA = 86_400_000
 
 function Kpi({ titulo, valor, nota, tono = '', fondo = '' }: { titulo: string; valor: string; nota: string; tono?: string; fondo?: string }) {
   return (
-    <div className="col-6 col-lg-4">
-      <div className={'card shadow-sm h-100 p-3 ' + fondo}>
-        <span className="text-secondary small fw-semibold">{titulo}</span>
-        <strong className={'fs-4 ' + tono}>{valor}</strong>
-        <small className="text-secondary">{nota}</small>
+    <div className="col-span-6 lg:col-span-4">
+      <div className={'card shadow-sm h-full p-4 ' + fondo}>
+        <span className="text-muted-foreground text-sm font-semibold">{titulo}</span>
+        <strong className={'text-2xl ' + tono}>{valor}</strong>
+        <small className="text-muted-foreground">{nota}</small>
       </div>
     </div>
   )
@@ -49,7 +49,7 @@ export default function Resumen({ moneda: m }: { moneda: string }) {
 
   return (
     <>
-      <div className="btn-group w-100 mb-3" role="group" aria-label="Período">
+      <div className="btn-group w-full mb-4" role="group" aria-label="Período">
         {(['hoy', '7', '30'] as const).map((x) => (
           <button key={x} className={'btn btn-outline-primary' + (x === rango ? ' active' : '')} onClick={() => setRango(x)}>
             {x === 'hoy' ? 'Hoy' : `${x} días`}
@@ -61,18 +61,18 @@ export default function Resumen({ moneda: m }: { moneda: string }) {
 
       {d && (
         <>
-          <div className="row g-3 mb-3">
+          <div className="grid grid-cols-12 gap-4 mb-4">
             <Kpi titulo="Ventas" valor={money(d.ventas, m)} nota={`${d.pedidos} pedidos`} />
             <Kpi titulo="Costo de lo vendido" valor={money(d.costo, m)} nota={`${pct(d.ventas ? (d.costo / d.ventas) * 100 : 0)} de las ventas`} />
             <Kpi titulo="Ganancia bruta" valor={money(bruta, m)} nota={`margen ${pct(d.ventas ? (bruta / d.ventas) * 100 : 0)}`} tono="text-success" />
             <Kpi titulo="Gastos" valor={money(d.gastos, m)} nota={`${d.cantGastos} registros`} />
-            <Kpi titulo="Utilidad neta" valor={money(neta, m)} nota="ganancia bruta menos gastos" fondo={neta >= 0 ? 'bg-success-subtle' : 'bg-danger-subtle'} tono={neta >= 0 ? 'text-success' : 'text-danger'} />
+            <Kpi titulo="Utilidad neta" valor={money(neta, m)} nota="ganancia bruta menos gastos" fondo={neta >= 0 ? 'bg-success/10' : 'bg-destructive/10'} tono={neta >= 0 ? 'text-success' : 'text-destructive'} />
             <Kpi titulo="Ticket promedio" valor={money(d.pedidos ? d.ventas / d.pedidos : 0, m)} nota="por pedido" />
           </div>
 
           {dias > 1 && (
-            <section className="card shadow-sm mb-3 p-3">
-              <h3 className="h6 fw-bold">Ventas por día</h3>
+            <section className="card shadow-sm mb-4 p-4">
+              <h3 className="text-base font-semibold font-bold">Ventas por día</h3>
               <div className="barras">
                 {serie.map((x) => (
                   <div key={x.ini} className="barra" title={`${fechaCorta(x.ini)}: ${money(x.total, m)}`}>
@@ -84,28 +84,28 @@ export default function Resumen({ moneda: m }: { moneda: string }) {
             </section>
           )}
 
-          <div className="row g-3">
-            <div className="col-md-6">
-              <section className="card shadow-sm p-3 h-100">
-                <h3 className="h6 fw-bold">Más vendidos</h3>
-                {!d.top.length && <p className="text-center text-secondary py-4">Sin ventas en este período</p>}
+          <div className="grid grid-cols-12 gap-4">
+            <div className="col-span-12 md:col-span-6">
+              <section className="card shadow-sm p-4 h-full">
+                <h3 className="text-base font-semibold font-bold">Más vendidos</h3>
+                {!d.top.length && <p className="text-center text-muted-foreground py-6">Sin ventas en este período</p>}
                 <div className="list-group list-group-flush">
                   {d.top.map((t) => (
-                    <div key={t.nombre} className="list-group-item d-flex justify-content-between align-items-center gap-3 px-0 bg-transparent">
-                      <span>{t.nombre} <small className="text-secondary">×{t.cantidad}</small></span>
-                      <span>{money(t.total, m)} <small className="text-secondary">(+{money(t.ganancia, m)})</small></span>
+                    <div key={t.nombre} className="list-group-item flex justify-between items-center gap-4 px-0 bg-transparent">
+                      <span>{t.nombre} <small className="text-muted-foreground">×{t.cantidad}</small></span>
+                      <span>{money(t.total, m)} <small className="text-muted-foreground">(+{money(t.ganancia, m)})</small></span>
                     </div>
                   ))}
                 </div>
               </section>
             </div>
-            <div className="col-md-6">
-              <section className="card shadow-sm p-3 h-100">
-                <h3 className="h6 fw-bold">Cómo te pagaron</h3>
+            <div className="col-span-12 md:col-span-6">
+              <section className="card shadow-sm p-4 h-full">
+                <h3 className="text-base font-semibold font-bold">Cómo te pagaron</h3>
                 <div className="list-group list-group-flush">
                   {([['billete', 'Efectivo', d.efectivo], ['qr', 'QR', d.qr], ['tarjeta', 'Tarjeta', d.tarjeta]] as const).map(([ico, nombre, valor]) => (
-                    <div key={nombre} className="list-group-item d-flex justify-content-between align-items-center gap-3 px-0 bg-transparent">
-                      <span className="d-inline-flex align-items-center gap-2"><Icono nombre={ico} size={18} /> {nombre}</span>
+                    <div key={nombre} className="list-group-item flex justify-between items-center gap-4 px-0 bg-transparent">
+                      <span className="inline-flex items-center gap-2"><Icono nombre={ico} size={18} /> {nombre}</span>
                       <strong>{money(valor, m)}</strong>
                     </div>
                   ))}

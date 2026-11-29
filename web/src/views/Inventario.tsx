@@ -55,35 +55,35 @@ export default function Inventario({ cat, sesion }: { cat: Catalogo; sesion: Ses
 
   return (
     <>
-      <section className="card shadow-sm mb-3 p-3">
-        <div className="d-flex justify-content-between align-items-center gap-2 flex-wrap">
-          <h3 className="h5 mb-0">Inventario de insumos</h3>
+      <section className="card shadow-sm mb-4 p-4">
+        <div className="flex justify-between items-center gap-2 flex-wrap">
+          <h3 className="text-lg font-semibold mb-0">Inventario de insumos</h3>
           {puedeComprar && <button className="btn btn-primary" onClick={() => setComprando(true)}>+ Registrar compra</button>}
         </div>
-        <p className="text-secondary mt-2 mb-2">
+        <p className="text-muted-foreground mt-2 mb-2">
           Esto es lo que <strong>debería haber</strong>: sube con las compras y baja solo con cada venta, según la receta. Si todavía no anotaste una compra, puede quedar en negativo; cuando la registres o cuentes lo que hay, se corrige.
         </p>
-        <div className="d-flex gap-2 flex-wrap align-items-center">
+        <div className="flex gap-2 flex-wrap items-center">
           <input className="form-control search" placeholder="Buscar…" value={busca} onChange={(e) => setBusca(e.target.value)} />
           <div className="form-check form-switch mb-0">
             <input className="form-check-input" type="checkbox" role="switch" id="solo-reponer" checked={soloReponer} onChange={(e) => setSoloReponer(e.target.checked)} />
-            <label className="form-check-label" htmlFor="solo-reponer">Solo por reponer {nReponer > 0 && <span className="badge rounded-pill text-bg-danger">{nReponer}</span>}</label>
+            <label className="form-check-label" htmlFor="solo-reponer">Solo por reponer {nReponer > 0 && <span className="badge rounded-full bg-destructive text-white">{nReponer}</span>}</label>
           </div>
         </div>
-        {!lista.length && <p className="text-center text-secondary py-4">{cat.ingredientes.length ? 'Nada que mostrar' : 'Primero agrega insumos en la pestaña Ingredientes.'}</p>}
+        {!lista.length && <p className="text-center text-muted-foreground py-6">{cat.ingredientes.length ? 'Nada que mostrar' : 'Primero agrega insumos en la pestaña Ingredientes.'}</p>}
         <div className="list-group list-group-flush mt-2">
           {pag.visibles.map((i) => {
             const e = estado(i)
             return (
-              <div key={i.id} className="list-group-item d-flex justify-content-between align-items-center gap-3 px-0 bg-transparent flex-wrap">
+              <div key={i.id} className="list-group-item flex justify-between items-center gap-4 px-0 bg-transparent flex-wrap">
                 <div>
                   <strong>{i.nombre}</strong>{' '}
-                  {e === 'neg' && <span className="badge text-bg-danger">Negativo: falta anotar una compra</span>}
-                  {e === 'bajo' && <span className="badge text-bg-warning">Por reponer</span>}
-                  <div className={'fs-5 fw-semibold ' + (e === 'neg' ? 'text-danger' : e === 'bajo' ? 'text-warning-emphasis' : '')}>{cantidadTexto(i.stock, i.unidad)}</div>
-                  <small className="text-secondary">{i.stockMinimo > 0 ? `Mínimo ${cantidadTexto(i.stockMinimo, i.unidad)}` : 'Sin mínimo'}</small>
+                  {e === 'neg' && <span className="badge bg-destructive text-white">Negativo: falta anotar una compra</span>}
+                  {e === 'bajo' && <span className="badge bg-warning text-black">Por reponer</span>}
+                  <div className={'text-xl font-semibold ' + (e === 'neg' ? 'text-destructive' : e === 'bajo' ? 'text-amber-700 dark:text-amber-400' : '')}>{cantidadTexto(i.stock, i.unidad)}</div>
+                  <small className="text-muted-foreground">{i.stockMinimo > 0 ? `Mínimo ${cantidadTexto(i.stockMinimo, i.unidad)}` : 'Sin mínimo'}</small>
                 </div>
-                <div className="d-flex gap-2">
+                <div className="flex gap-2">
                   <button className="btn btn-sm btn-outline-secondary" onClick={() => setHistorial(i)}>Historial</button>
                   {puedeAjustar && <button className="btn btn-sm btn-outline-primary" onClick={() => setAjustando(i)}>Ajustar</button>}
                 </div>
@@ -94,19 +94,19 @@ export default function Inventario({ cat, sesion }: { cat: Catalogo; sesion: Ses
         <Paginador p={pag} />
       </section>
 
-      <section className="card shadow-sm mb-3 p-3">
-        <h3 className="h5">Compras recientes</h3>
+      <section className="card shadow-sm mb-4 p-4">
+        <h3 className="text-lg font-semibold">Compras recientes</h3>
         <Estado cargando={compras.cargando && !compras.datos} error={compras.error} onReintentar={compras.recargar} />
-        {compras.datos && !compras.datos.length && <p className="text-secondary mb-0">Todavía no registraste compras.</p>}
+        {compras.datos && !compras.datos.length && <p className="text-muted-foreground mb-0">Todavía no registraste compras.</p>}
         <div className="list-group list-group-flush">
           {pagCompras.visibles.map((c) => (
             <div key={c.id} className="list-group-item px-0 bg-transparent">
-              <div className="d-flex justify-content-between gap-2">
+              <div className="flex justify-between gap-2">
                 <strong>{c.proveedor || 'Sin proveedor'}</strong>
                 <strong>{money(c.total, m)}</strong>
               </div>
-              <div className="small text-secondary">{fechaCorta(c.fecha)} · {c.usuario}{c.nota && ` · ${c.nota}`}</div>
-              <div className="small">{c.items.map((x) => x.nombre).join(', ')}</div>
+              <div className="text-sm text-muted-foreground">{fechaCorta(c.fecha)} · {c.usuario}{c.nota && ` · ${c.nota}`}</div>
+              <div className="text-sm">{c.items.map((x) => x.nombre).join(', ')}</div>
             </div>
           ))}
         </div>
@@ -175,17 +175,17 @@ function FormCompra({ cat, onCerrar, onHecha }: { cat: Catalogo; onCerrar: () =>
   }
 
   return (
-    <section className="card shadow-sm mb-3 p-3">
-      <div className="d-flex justify-content-between align-items-center gap-2">
-        <h3 className="h5 mb-0">Registrar compra</h3>
-        <button className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" onClick={onCerrar}><Icono nombre="atras" size={16} /> Volver</button>
+    <section className="card shadow-sm mb-4 p-4">
+      <div className="flex justify-between items-center gap-2">
+        <h3 className="text-lg font-semibold mb-0">Registrar compra</h3>
+        <button className="btn btn-sm btn-outline-secondary inline-flex items-center gap-1" onClick={onCerrar}><Icono nombre="atras" size={16} /> Volver</button>
       </div>
-      <p className="text-secondary mt-2">Anota lo que compraste y cuánto pagaste en total por cada cosa. Sirve para platos, empaques, carne, verduras… cualquier insumo que tengas creado.</p>
-      <div className="row g-3 mb-2">
-        <label className="col-12 col-sm-6"><span className="form-label small fw-semibold text-secondary mb-1">Proveedor (opcional)</span>
+      <p className="text-muted-foreground mt-2">Anota lo que compraste y cuánto pagaste en total por cada cosa. Sirve para platos, empaques, carne, verduras… cualquier insumo que tengas creado.</p>
+      <div className="grid grid-cols-12 gap-4 mb-2">
+        <label className="col-span-12 sm:col-span-6"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">Proveedor (opcional)</span>
           <input className="form-control" value={proveedor} maxLength={80} onChange={(e) => setProveedor(e.target.value)} placeholder="Mercado, distribuidora…" />
         </label>
-        <label className="col-12 col-sm-6"><span className="form-label small fw-semibold text-secondary mb-1">Nota (opcional)</span>
+        <label className="col-span-12 sm:col-span-6"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">Nota (opcional)</span>
           <input className="form-control" value={nota} maxLength={200} onChange={(e) => setNota(e.target.value)} />
         </label>
       </div>
@@ -194,8 +194,8 @@ function FormCompra({ cat, onCerrar, onHecha }: { cat: Catalogo; onCerrar: () =>
         const ing = cat.ingredientes.find((i) => i.id === f.ingredienteId)!
         const usados = filas.map((x) => x.ingredienteId)
         return (
-          <div key={idx} className="row g-2 align-items-center mb-2">
-            <div className="col-12 col-md-4">
+          <div key={idx} className="grid grid-cols-12 gap-2 items-center mb-2">
+            <div className="col-span-12 md:col-span-4">
               <select
                 className="form-select"
                 aria-label="Insumo"
@@ -208,11 +208,11 @@ function FormCompra({ cat, onCerrar, onHecha }: { cat: Catalogo; onCerrar: () =>
                 {cat.ingredientes.map((i) => <option key={i.id} value={i.id} disabled={usados.includes(i.id) && i.id !== f.ingredienteId}>{i.nombre}</option>)}
               </select>
             </div>
-            <div className="col-7 col-md-3">
+            <div className="col-span-7 md:col-span-3">
               <div className="input-group">
                 <input className="form-control" aria-label="Cantidad comprada" inputMode="decimal" placeholder="Cantidad" value={f.cant} onChange={(e) => cambiar(idx, { cant: e.target.value })} />
                 {unidadesDe(ing).length > 1 ? (
-                  <select className="form-select flex-grow-0 w-auto" aria-label="Unidad" value={f.unidad} onChange={(e) => cambiar(idx, { unidad: e.target.value as UnidadCompra })}>
+                  <select className="form-select grow-0 w-auto" aria-label="Unidad" value={f.unidad} onChange={(e) => cambiar(idx, { unidad: e.target.value as UnidadCompra })}>
                     {unidadesDe(ing).map((u) => <option key={u} value={u}>{u}</option>)}
                   </select>
                 ) : (
@@ -220,21 +220,21 @@ function FormCompra({ cat, onCerrar, onHecha }: { cat: Catalogo; onCerrar: () =>
                 )}
               </div>
             </div>
-            <div className="col-5 col-md-3">
+            <div className="col-span-5 md:col-span-3">
               <div className="input-group">
                 <span className="input-group-text">{m}</span>
                 <input className="form-control" aria-label="Total pagado" inputMode="decimal" placeholder="Pagué" value={f.total} onChange={(e) => cambiar(idx, { total: e.target.value })} />
               </div>
             </div>
-            <div className="col-auto ms-auto">
+            <div className="col-auto ml-auto">
               {filas.length > 1 && <button className="btn btn-sm btn-outline-danger" aria-label="Quitar" onClick={() => setFilas(filas.filter((_, i) => i !== idx))}><Icono nombre="x" size={16} /></button>}
             </div>
           </div>
         )
       })}
-      <button className="btn btn-outline-secondary align-self-start" onClick={agregar}>+ Agregar otro insumo</button>
+      <button className="btn btn-outline-secondary self-start" onClick={agregar}>+ Agregar otro insumo</button>
 
-      <div className="d-grid gap-2 mt-3">
+      <div className="grid gap-2 mt-4">
         <div className="form-check form-switch">
           <input className="form-check-input" type="checkbox" role="switch" id="c-costos" checked={actualizarCostos} onChange={(e) => setActualizarCostos(e.target.checked)} />
           <label className="form-check-label" htmlFor="c-costos">Actualizar el costo de estos insumos con este precio (cambia lo que cuesta cada producto)</label>
@@ -245,9 +245,9 @@ function FormCompra({ cat, onCerrar, onHecha }: { cat: Catalogo; onCerrar: () =>
         </div>
       </div>
 
-      <div className="d-flex align-items-center justify-content-between gap-2 mt-3 flex-wrap">
-        <strong className="fs-5">Total: {money(total, m)}</strong>
-        <div className="d-flex gap-2">
+      <div className="flex items-center justify-between gap-2 mt-4 flex-wrap">
+        <strong className="text-xl">Total: {money(total, m)}</strong>
+        <div className="flex gap-2">
           <button className="btn btn-outline-secondary" onClick={onCerrar}>Cancelar</button>
           <button className="btn btn-primary" disabled={!validas.length || guardando} onClick={() => void guardar()}>{guardando ? 'Guardando…' : 'Registrar compra'}</button>
         </div>
@@ -291,13 +291,13 @@ function Ajuste({ ing, onCerrar, onHecho }: { ing: Ingrediente; onCerrar: () => 
         </>
       }
     >
-      <p className="text-secondary">Cuenta lo que hay de verdad. El sistema anota la diferencia y el motivo.</p>
+      <p className="text-muted-foreground">Cuenta lo que hay de verdad. El sistema anota la diferencia y el motivo.</p>
       <p className="mb-2">El sistema dice que hay: <strong>{cantidadTexto(ing.stock, ing.unidad)}</strong></p>
-      <label className="form-label small fw-semibold text-secondary mb-1">Lo que hay realmente</label>
+      <label className="form-label text-sm font-semibold text-muted-foreground mb-1">Lo que hay realmente</label>
       <div className="input-group mb-2">
         <input className="form-control" inputMode="decimal" autoFocus value={real} onChange={(e) => setReal(e.target.value)} placeholder="0" />
         {opciones.length > 1 ? (
-          <select className="form-select flex-grow-0 w-auto" aria-label="Unidad" value={unidad} onChange={(e) => setUnidad(e.target.value as UnidadCompra)}>
+          <select className="form-select grow-0 w-auto" aria-label="Unidad" value={unidad} onChange={(e) => setUnidad(e.target.value as UnidadCompra)}>
             {opciones.map((u) => <option key={u} value={u}>{u}</option>)}
           </select>
         ) : (
@@ -305,11 +305,11 @@ function Ajuste({ ing, onCerrar, onHecho }: { ing: Ingrediente; onCerrar: () => 
         )}
       </div>
       {real.trim() !== '' && (
-        <p className={'fw-semibold ' + (dif === 0 ? 'text-secondary' : dif > 0 ? 'text-success' : 'text-danger')}>
+        <p className={'font-semibold ' + (dif === 0 ? 'text-muted-foreground' : dif > 0 ? 'text-success' : 'text-destructive')}>
           {dif === 0 ? 'Sin diferencia' : `${dif > 0 ? 'Sobran' : 'Faltan'} ${cantidadTexto(Math.abs(dif), ing.unidad)}`}
         </p>
       )}
-      <label className="form-label small fw-semibold text-secondary mb-1">Motivo (opcional)</label>
+      <label className="form-label text-sm font-semibold text-muted-foreground mb-1">Motivo (opcional)</label>
       <input className="form-control" value={motivo} maxLength={200} onChange={(e) => setMotivo(e.target.value)} placeholder="Conteo del cierre, merma, se cayó…" />
     </Modal>
   )
@@ -322,19 +322,19 @@ function Historial({ ing, onCerrar }: { ing: Ingrediente; onCerrar: () => void }
   return (
     <Modal titulo={`Historial · ${ing.nombre}`} onCerrar={onCerrar}>
       <Estado cargando={mov.cargando && !mov.datos} error={mov.error} onReintentar={mov.recargar} />
-      {mov.datos && !mov.datos.length && <p className="text-secondary">Sin movimientos todavía.</p>}
+      {mov.datos && !mov.datos.length && <p className="text-muted-foreground">Sin movimientos todavía.</p>}
       <div className="list-group list-group-flush">
         {pagMov.visibles.map((x) => (
-          <div key={x.id} className="list-group-item px-0 bg-transparent d-flex justify-content-between gap-3">
+          <div key={x.id} className="list-group-item px-0 bg-transparent flex justify-between gap-4">
             <div>
               <strong>{ETIQUETA_MOV[x.tipo] ?? x.tipo}</strong>
-              <div className="small text-secondary">
+              <div className="text-sm text-muted-foreground">
                 {fechaCorta(x.fecha)} {horaCorta(x.fecha)}{x.usuario && ` · ${x.usuario}`}{x.ventaId && ` · venta #${x.ventaId}`}{x.nota && ` · ${x.nota}`}
               </div>
             </div>
-            <div className="text-end flex-shrink-0">
-              <div className={x.cantidad >= 0 ? 'text-success fw-semibold' : 'text-danger fw-semibold'}>{x.cantidad > 0 ? '+' : ''}{cantidadTexto(x.cantidad, ing.unidad)}</div>
-              <div className="small text-secondary">queda {cantidadTexto(x.saldo, ing.unidad)}</div>
+            <div className="text-right shrink-0">
+              <div className={x.cantidad >= 0 ? 'text-success font-semibold' : 'text-destructive font-semibold'}>{x.cantidad > 0 ? '+' : ''}{cantidadTexto(x.cantidad, ing.unidad)}</div>
+              <div className="text-sm text-muted-foreground">queda {cantidadTexto(x.saldo, ing.unidad)}</div>
             </div>
           </div>
         ))}

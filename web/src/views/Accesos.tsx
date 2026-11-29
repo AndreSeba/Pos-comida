@@ -36,23 +36,23 @@ export default function Accesos({ sesion }: { sesion: Sesion }) {
       {puede(sesion, 'usuarios.gestionar') && roles.datos && <Personas sesion={sesion} roles={roles.datos} us={us.datos} usError={us.error} onCambio={recargarTodo} />}
 
       {verRoles && (
-        <section className="card shadow-sm mb-3 p-3">
-          <div className="d-flex justify-content-between align-items-center gap-2">
-            <h3 className="h5 mb-0">Roles y permisos</h3>
+        <section className="card shadow-sm mb-4 p-4">
+          <div className="flex justify-between items-center gap-2">
+            <h3 className="text-lg font-semibold mb-0">Roles y permisos</h3>
             {puede(sesion, 'roles.gestionar') && <button className="btn btn-primary" onClick={() => setRolEnEdicion('nuevo')}>+ Nuevo rol</button>}
           </div>
-          <p className="text-secondary mt-2">Un rol es un grupo de permisos. Crea los que necesites (cajero, cocina, encargado…) y asígnalos a cada persona.</p>
+          <p className="text-muted-foreground mt-2">Un rol es un grupo de permisos. Crea los que necesites (cajero, cocina, encargado…) y asígnalos a cada persona.</p>
           <Estado cargando={roles.cargando && !roles.datos} error={roles.error} onReintentar={roles.recargar} />
           <div className="list-group list-group-flush">
             {roles.datos?.map((r) => (
-              <div key={r.id} className={'list-group-item d-flex justify-content-between align-items-center gap-3 px-0 bg-transparent' + (r.activo ? '' : ' opacity-50')}>
+              <div key={r.id} className={'list-group-item flex justify-between items-center gap-4 px-0 bg-transparent' + (r.activo ? '' : ' opacity-50')}>
                 <div>
                   <strong>{r.nombre}</strong>{' '}
-                  {r.esSistema && <span className="badge text-bg-secondary">del sistema</span>}
-                  <div className="text-secondary small">
+                  {r.esSistema && <span className="badge bg-muted-foreground text-background">del sistema</span>}
+                  <div className="text-muted-foreground text-sm">
                     {r.nombre === 'Administrador' ? 'Todos los permisos' : `${r.permisos.length} permiso(s)`} · {r.usuarios} persona(s){!r.activo && ' · desactivado'}
                   </div>
-                  {r.descripcion && <div className="small">{r.descripcion}</div>}
+                  {r.descripcion && <div className="text-sm">{r.descripcion}</div>}
                 </div>
                 <button className="btn btn-sm btn-outline-secondary" onClick={() => setRolEnEdicion(r)}>{r.nombre === 'Administrador' || !puede(sesion, 'roles.gestionar') ? 'Ver' : 'Editar'}</button>
               </div>
@@ -108,24 +108,24 @@ function Personas({ sesion, roles, us, usError, onCambio }: { sesion: Sesion; ro
 
   return (
     <>
-      <section className="card shadow-sm mb-3 p-3">
-        <h3 className="h5">{editId ? 'Editar persona' : 'Agregar persona'}</h3>
-        <p className="text-secondary">Cada persona entra con su PIN (4 a 12 números). Lo que puede hacer lo decide su rol.</p>
-        <div className="row g-3 my-1">
-          <label className="col-12"><span className="form-label small fw-semibold text-secondary mb-1">Nombre</span><input className="form-control" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="María / Caja 2" /></label>
-          <label className="col-12 col-sm-6 col-md-4"><span className="form-label small fw-semibold text-secondary mb-1">Rol</span>
+      <section className="card shadow-sm mb-4 p-4">
+        <h3 className="text-lg font-semibold">{editId ? 'Editar persona' : 'Agregar persona'}</h3>
+        <p className="text-muted-foreground">Cada persona entra con su PIN (4 a 12 números). Lo que puede hacer lo decide su rol.</p>
+        <div className="grid grid-cols-12 gap-4 my-1">
+          <label className="col-span-12"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">Nombre</span><input className="form-control" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="María / Caja 2" /></label>
+          <label className="col-span-12 sm:col-span-6 md:col-span-4"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">Rol</span>
             <select className="form-select" value={rolElegido ?? ''} disabled={editId === sesion.usuarioId} onChange={(e) => setRolId(Number(e.target.value))}>
               {activos.map((r) => <option key={r.id} value={r.id}>{r.nombre}</option>)}
             </select>
           </label>
-          <label className="col-12 col-sm-6 col-md-4"><span className="form-label small fw-semibold text-secondary mb-1">{editId ? 'PIN nuevo (opcional)' : 'PIN'}</span>
+          <label className="col-span-12 sm:col-span-6 md:col-span-4"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">{editId ? 'PIN nuevo (opcional)' : 'PIN'}</span>
             <input className="form-control" type="password" inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} maxLength={12} placeholder="••••" />
           </label>
         </div>
         {editId && (
-          <div className="form-check my-3"><input className="form-check-input" type="checkbox" id="puede-entrar" checked={activo} disabled={editId === sesion.usuarioId} onChange={(e) => setActivo(e.target.checked)} /><label className="form-check-label" htmlFor="puede-entrar">Puede entrar</label></div>
+          <div className="form-check my-4"><input className="form-check-input" type="checkbox" id="puede-entrar" checked={activo} disabled={editId === sesion.usuarioId} onChange={(e) => setActivo(e.target.checked)} /><label className="form-check-label" htmlFor="puede-entrar">Puede entrar</label></div>
         )}
-        <div className="d-flex align-items-center gap-2 mt-2">
+        <div className="flex items-center gap-2 mt-2">
           <button className="btn btn-primary" onClick={() => void guardar()} disabled={!nombre.trim() || (!editId && pin.length < 4)}>
             {editId ? 'Guardar cambios' : 'Crear'}
           </button>
@@ -133,15 +133,15 @@ function Personas({ sesion, roles, us, usError, onCambio }: { sesion: Sesion; ro
         </div>
       </section>
 
-      <section className="card shadow-sm mb-3 p-3">
-        <h3 className="h5">Personas con acceso</h3>
+      <section className="card shadow-sm mb-4 p-4">
+        <h3 className="text-lg font-semibold">Personas con acceso</h3>
         <Estado cargando={!us && !usError} error={usError} onReintentar={onCambio} />
         <div className="list-group list-group-flush">
           {pag.visibles.map((u) => (
-            <div key={u.id} className={'list-group-item d-flex justify-content-between align-items-center gap-3 px-0 bg-transparent' + (u.activo ? '' : ' opacity-50')}>
+            <div key={u.id} className={'list-group-item flex justify-between items-center gap-4 px-0 bg-transparent' + (u.activo ? '' : ' opacity-50')}>
               <div>
-                <strong>{u.nombre}</strong>{u.id === sesion.usuarioId && <small className="text-secondary"> (tú)</small>}
-                <div className="text-secondary small">{u.rol}{!u.activo && ' · sin acceso'}</div>
+                <strong>{u.nombre}</strong>{u.id === sesion.usuarioId && <small className="text-muted-foreground"> (tú)</small>}
+                <div className="text-muted-foreground text-sm">{u.rol}{!u.activo && ' · sin acceso'}</div>
               </div>
               <button className="btn btn-sm btn-outline-secondary" onClick={() => editar(u)}>Editar</button>
             </div>
@@ -207,28 +207,28 @@ function EditorRol({
   }
 
   return (
-    <section className="card shadow-sm mb-3 p-3">
-      <div className="d-flex justify-content-between align-items-center gap-2">
-        <h3 className="h5 mb-0">{rol ? (soloLectura ? `Rol ${rol.nombre}` : 'Editar rol') : 'Nuevo rol'}</h3>
+    <section className="card shadow-sm mb-4 p-4">
+      <div className="flex justify-between items-center gap-2">
+        <h3 className="text-lg font-semibold mb-0">{rol ? (soloLectura ? `Rol ${rol.nombre}` : 'Editar rol') : 'Nuevo rol'}</h3>
         <button className="btn btn-sm btn-outline-secondary" onClick={onCerrar}>Volver</button>
       </div>
-      {esAdmin && <div className="alert alert-info py-2 mt-3 mb-0">El Administrador siempre tiene todos los permisos y no se puede cambiar, para que nadie se quede sin acceso.</div>}
-      {rol?.esSistema && !esAdmin && <div className="small text-secondary mt-2">Es un rol del sistema: puedes cambiar sus permisos, pero no su nombre.</div>}
-      <div className="row g-3 my-1">
-        <label className="col-12 col-md-5"><span className="form-label small fw-semibold text-secondary mb-1">Nombre</span>
+      {esAdmin && <div className="alert alert-info py-2 mt-4 mb-0">El Administrador siempre tiene todos los permisos y no se puede cambiar, para que nadie se quede sin acceso.</div>}
+      {rol?.esSistema && !esAdmin && <div className="text-sm text-muted-foreground mt-2">Es un rol del sistema: puedes cambiar sus permisos, pero no su nombre.</div>}
+      <div className="grid grid-cols-12 gap-4 my-1">
+        <label className="col-span-12 md:col-span-5"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">Nombre</span>
           <input className="form-control" value={nombre} maxLength={40} disabled={soloLectura || !!rol?.esSistema} onChange={(e) => setNombre(e.target.value)} placeholder="Cajero, Cocina…" />
         </label>
-        <label className="col-12 col-md-7"><span className="form-label small fw-semibold text-secondary mb-1">Descripción (opcional)</span>
+        <label className="col-span-12 md:col-span-7"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">Descripción (opcional)</span>
           <input className="form-control" value={descripcion} maxLength={120} disabled={soloLectura} onChange={(e) => setDescripcion(e.target.value)} />
         </label>
       </div>
 
-      <h4 className="h6 mt-3">Permisos</h4>
-      <div className="row g-3">
+      <h4 className="text-base font-semibold mt-4">Permisos</h4>
+      <div className="grid grid-cols-12 gap-4">
         {grupos.map(([grupo, lista]) => (
-          <div key={grupo} className="col-12 col-md-6">
-            <div className="border rounded-3 p-3 h-100">
-              <div className="d-flex justify-content-between align-items-center mb-2">
+          <div key={grupo} className="col-span-12 md:col-span-6">
+            <div className="border rounded-xl p-4 h-full">
+              <div className="flex justify-between items-center mb-2">
                 <strong>{grupo}</strong>
                 {!soloLectura && <button type="button" className="btn btn-link btn-sm p-0" onClick={() => alternarGrupo(lista)}>{lista.every((p) => marcados.has(p.codigo)) ? 'Quitar todos' : 'Marcar todos'}</button>}
               </div>
@@ -244,15 +244,15 @@ function EditorRol({
       </div>
 
       {rol && !soloLectura && (
-        <div className="form-check form-switch mt-3">
+        <div className="form-check form-switch mt-4">
           <input className="form-check-input" type="checkbox" role="switch" id="rol-activo" checked={activo} onChange={(e) => setActivo(e.target.checked)} />
           <label className="form-check-label" htmlFor="rol-activo">Rol activo (se puede asignar)</label>
         </div>
       )}
       {!soloLectura && (
         <>
-          <p className="small text-secondary mt-3 mb-0">Si cambias los permisos, quienes ya tengan sesión abierta deberán volver a entrar.</p>
-          <div className="d-flex align-items-center gap-2 mt-2">
+          <p className="text-sm text-muted-foreground mt-4 mb-0">Si cambias los permisos, quienes ya tengan sesión abierta deberán volver a entrar.</p>
+          <div className="flex items-center gap-2 mt-2">
             <button className="btn btn-primary" disabled={!nombre.trim() || guardando} onClick={() => void guardar()}>{guardando ? 'Guardando…' : 'Guardar rol'}</button>
             <button className="btn btn-outline-secondary" onClick={onCerrar}>Cancelar</button>
           </div>

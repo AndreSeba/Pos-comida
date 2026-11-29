@@ -20,22 +20,22 @@ export default function Historial({ moneda: m }: { moneda: string }) {
   }
 
   return (
-    <section className="card shadow-sm mb-3 p-3">
-      <div className="d-flex justify-content-between align-items-center gap-2">
-        <h3 className="h5">Últimas ventas</h3>
+    <section className="card shadow-sm mb-4 p-4">
+      <div className="flex justify-between items-center gap-2">
+        <h3 className="text-lg font-semibold">Últimas ventas</h3>
         <button className="btn btn-sm btn-outline-secondary" onClick={() => void r.recargar()}><Icono nombre="refrescar" size={16} /> Actualizar</button>
       </div>
       <Estado cargando={r.cargando && !r.datos} error={r.error} onReintentar={r.recargar} />
-      {r.datos && !r.datos.length && <p className="text-center text-secondary py-4">Todavía no hay ventas</p>}
+      {r.datos && !r.datos.length && <p className="text-center text-muted-foreground py-6">Todavía no hay ventas</p>}
       <div className="list-group list-group-flush">
         {pag.visibles.map((v) => (
-          <div key={v.id} className={'list-group-item d-flex justify-content-between align-items-center gap-3 px-0 bg-transparent' + (v.anulada ? ' opacity-50' : '')}>
+          <div key={v.id} className={'list-group-item flex justify-between items-center gap-4 px-0 bg-transparent' + (v.anulada ? ' opacity-50' : '')}>
             <div>
               <strong>{money(v.total, m)}</strong>{' '}
-              <small className="text-secondary">
+              <small className="text-muted-foreground">
                 {fechaCorta(v.fecha)} {horaCorta(v.fecha)} · {v.vendedor} · {pagosTexto(v, m)}{v.etiqueta ? ` · ${v.etiqueta}` : ''}
               </small>
-              <div className="text-secondary small">
+              <div className="text-muted-foreground text-sm">
                 {v.items.map((i) => `${i.cantidad}× ${i.nombre}`).join(', ')}
                 {v.nota && ` — “${v.nota}”`}
                 {v.anulada && ' — ANULADA'}

@@ -147,24 +147,24 @@ export default function Mesas({ cat }: { cat: Catalogo }) {
   }
 
   return (
-    <div className="d-flex flex-column gap-3">
+    <div className="flex flex-col gap-4">
       <section className="card shadow-sm">
         <div className="card-body">
-          <div className="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+          <div className="flex justify-between items-start gap-2 flex-wrap">
             <div>
-              <h2 className="h5 mb-1">Mesas y códigos QR</h2>
-              <p className="text-secondary mb-0">
+              <h2 className="text-lg font-semibold mb-1">Mesas y códigos QR</h2>
+              <p className="text-muted-foreground mb-0">
                 Cada mesa tiene su QR. El cliente lo escanea, arma su pedido y le llega al personal para aceptarlo. Necesitas tener activados los
                 <strong> pedidos abiertos</strong> en Ajustes.
               </p>
             </div>
             {mesas.length > 0 && (
-              <button className="btn btn-outline-primary d-inline-flex align-items-center gap-2" onClick={() => imprimir(mesas.filter((m) => m.activa))}>
+              <button className="btn btn-outline-primary inline-flex items-center gap-2" onClick={() => imprimir(mesas.filter((m) => m.activa))}>
                 <Icono nombre="recibo" size={16} /> Imprimir todos los QR
               </button>
             )}
           </div>
-          <div className="form-check form-switch mt-3">
+          <div className="form-check form-switch mt-4">
             <input className="form-check-input" type="checkbox" role="switch" id="mesa-permiso" checked={cat.config.ingresoMesaConPermiso} disabled={guardandoPermiso} onChange={(e) => void cambiarPermiso(e.target.checked)} />
             <label className="form-check-label" htmlFor="mesa-permiso">Pedir permiso al personal para entrar a la mesa</label>
             <div className="form-text">
@@ -172,8 +172,8 @@ export default function Mesas({ cat }: { cat: Catalogo }) {
               Encendido: el personal tiene que dejarlo entrar (útil si escanean desde fuera del local).
             </div>
           </div>
-          <div className="mt-3">
-            <label className="form-label small fw-semibold text-secondary mb-1" htmlFor="mesa-base">Dirección que abrirán los celulares de los clientes</label>
+          <div className="mt-4">
+            <label className="form-label text-sm font-semibold text-muted-foreground mb-1" htmlFor="mesa-base">Dirección que abrirán los celulares de los clientes</label>
             <div className="input-group">
               <input id="mesa-base" className="form-control" value={baseTxt} placeholder="http://192.168.1.50:5080" inputMode="url" onChange={(e) => setBaseTxt(e.target.value)} />
               <button className="btn btn-outline-primary" disabled={baseTxt.trim().replace(/\/+$/, '') === base} onClick={guardarBase}>Usar esta dirección</button>
@@ -184,20 +184,20 @@ export default function Mesas({ cat }: { cat: Catalogo }) {
             </div>
           </div>
           {esLocal.test(base) && (
-            <div className="alert alert-warning mt-3 mb-0">
+            <div className="alert alert-warning mt-4 mb-0">
               Los QR apuntan a una dirección interna ({base}): los celulares tienen que estar conectados a la misma red o wifi del local. Para usarlos desde cualquier lugar, publica el sistema en internet.
             </div>
           )}
-          <div className="row g-2 mt-2">
-            <div className="col-12 col-md-6">
-              <label className="form-label small fw-semibold text-secondary mb-1" htmlFor="mesa-nueva">Agregar una mesa</label>
+          <div className="grid grid-cols-12 gap-2 mt-2">
+            <div className="col-span-12 md:col-span-6">
+              <label className="form-label text-sm font-semibold text-muted-foreground mb-1" htmlFor="mesa-nueva">Agregar una mesa</label>
               <div className="input-group">
                 <input id="mesa-nueva" className="form-control" value={nombre} maxLength={40} placeholder="Mesa 7, Terraza 2, Barra…" onChange={(e) => setNombre(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && void agregar()} />
                 <button className="btn btn-primary" disabled={!nombre.trim() || enviando} onClick={() => void agregar()}>Agregar</button>
               </div>
             </div>
-            <div className="col-12 col-md-6">
-              <label className="form-label small fw-semibold text-secondary mb-1" htmlFor="mesa-varias">O crear varias de una vez</label>
+            <div className="col-span-12 md:col-span-6">
+              <label className="form-label text-sm font-semibold text-muted-foreground mb-1" htmlFor="mesa-varias">O crear varias de una vez</label>
               <div className="input-group">
                 <input id="mesa-varias" className="form-control" type="number" min={1} max={60} value={cuantas} placeholder="¿Cuántas mesas? (Mesa 1 a Mesa N)" onChange={(e) => setCuantas(e.target.value)} />
                 <button className="btn btn-outline-primary" disabled={!cuantas || enviando} onClick={() => void crearVarias()}>Crear</button>
@@ -208,17 +208,17 @@ export default function Mesas({ cat }: { cat: Catalogo }) {
       </section>
 
       <Estado cargando={r.cargando && !r.datos} error={r.error} onReintentar={r.recargar} />
-      {r.datos && !mesas.length && <p className="text-center text-secondary py-4">Todavía no hay mesas. Crea la primera arriba.</p>}
+      {r.datos && !mesas.length && <p className="text-center text-muted-foreground py-6">Todavía no hay mesas. Crea la primera arriba.</p>}
 
-      <div className="row row-cols-1 row-cols-md-2 g-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {pag.visibles.map((m) => (
           <div key={m.id} className="col">
-            <article className={'card shadow-sm h-100' + (m.activa ? '' : ' opacity-75')}>
-              <div className="card-body d-flex gap-3">
-                <div className="flex-shrink-0 text-center">
-                  {qrs[m.token] ? <img className="qr-mesa" src={qrs[m.token]} alt={`Código QR de ${m.nombre}`} /> : <div className="qr-mesa d-flex align-items-center justify-content-center text-secondary">…</div>}
+            <article className={'card shadow-sm h-full' + (m.activa ? '' : ' opacity-75')}>
+              <div className="card-body flex gap-4">
+                <div className="shrink-0 text-center">
+                  {qrs[m.token] ? <img className="qr-mesa" src={qrs[m.token]} alt={`Código QR de ${m.nombre}`} /> : <div className="qr-mesa flex items-center justify-center text-muted-foreground">…</div>}
                 </div>
-                <div className="flex-grow-1 min-w-0 d-flex flex-column gap-2">
+                <div className="grow min-w-0 flex flex-col gap-2">
                   {editando?.id === m.id ? (
                     <div className="input-group input-group-sm">
                       <input className="form-control" value={editando.nombre} maxLength={40} autoFocus onChange={(e) => setEditando({ id: m.id, nombre: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && void guardar(m, { nombre: editando.nombre })} />
@@ -226,8 +226,8 @@ export default function Mesas({ cat }: { cat: Catalogo }) {
                       <button className="btn btn-outline-secondary" onClick={() => setEditando(null)}>Cancelar</button>
                     </div>
                   ) : (
-                    <div className="d-flex align-items-center gap-2">
-                      <h3 className="h5 mb-0 text-truncate">{m.nombre}</h3>
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-lg font-semibold mb-0 truncate">{m.nombre}</h3>
                       <button className="btn btn-sm btn-link p-0" onClick={() => setEditando({ id: m.id, nombre: m.nombre })}>Cambiar nombre</button>
                     </div>
                   )}
@@ -235,7 +235,7 @@ export default function Mesas({ cat }: { cat: Catalogo }) {
                     <input className="form-check-input" type="checkbox" role="switch" id={`mesa-activa-${m.id}`} checked={m.activa} onChange={(e) => void guardar(m, { activa: e.target.checked })} />
                     <label className="form-check-label" htmlFor={`mesa-activa-${m.id}`}>{m.activa ? 'Recibe pedidos' : 'Desactivada (el QR no sirve)'}</label>
                   </div>
-                  <div className="d-flex flex-wrap gap-2 mt-auto">
+                  <div className="flex flex-wrap gap-2 mt-auto">
                     <a className="btn btn-sm btn-outline-secondary" href={qrs[m.token]} download={`qr-${m.nombre.replace(/\s+/g, '-').toLowerCase()}.png`}>Descargar QR</a>
                     <button className="btn btn-sm btn-outline-secondary" onClick={() => imprimir([m])}>Imprimir</button>
                     <a className="btn btn-sm btn-outline-secondary" href={enlaceDe(m, base)} target="_blank" rel="noopener noreferrer">Probar</a>

@@ -96,69 +96,69 @@ export default function Carta({ cat }: { cat: Catalogo }) {
 
   return (
     <>
-      <section className="card shadow-sm mb-3 p-3">
-        <div className="d-flex justify-content-between align-items-start gap-2">
+      <section className="card shadow-sm mb-4 p-4">
+        <div className="flex justify-between items-start gap-2">
           <div>
-            <h3 className="h5 mb-1">Tu carta en internet</h3>
-            <p className="text-secondary mb-0">Una página con tus productos que tus clientes abren desde un enlace, sin instalar nada, y piden por WhatsApp.</p>
+            <h3 className="text-lg font-semibold mb-1">Tu carta en internet</h3>
+            <p className="text-muted-foreground mb-0">Una página con tus productos que tus clientes abren desde un enlace, sin instalar nada, y piden por WhatsApp.</p>
           </div>
-          <span className={'badge rounded-pill ' + (c.cartaPublicada ? 'text-bg-success' : 'text-bg-secondary')}>{c.cartaPublicada ? 'Publicada' : 'No publicada'}</span>
+          <span className={'badge rounded-full ' + (c.cartaPublicada ? 'bg-success text-white' : 'bg-muted-foreground text-background')}>{c.cartaPublicada ? 'Publicada' : 'No publicada'}</span>
         </div>
 
         {c.cartaPublicada ? (
-          <div className="row g-3 mt-1 align-items-center">
-            <div className="col-12 col-md-8 d-grid gap-2">
+          <div className="grid grid-cols-12 gap-4 mt-1 items-center">
+            <div className="col-span-12 md:col-span-8 grid gap-2">
               <div className="input-group">
                 <span className="input-group-text"><Icono nombre="enlace" size={18} /></span>
                 <input className="form-control" readOnly value={enlace} aria-label="Enlace de la carta" onFocus={(e) => e.currentTarget.select()} />
               </div>
-              <div className="d-flex flex-wrap gap-2">
-                <button className="btn btn-primary d-inline-flex align-items-center gap-2" onClick={() => abrirWhatsapp(mensajeEnlace(c.negocio, enlace))}>
+              <div className="flex flex-wrap gap-2">
+                <button className="btn btn-primary inline-flex items-center gap-2" onClick={() => abrirWhatsapp(mensajeEnlace(c.negocio, enlace))}>
                   <Icono nombre="whatsapp" size={18} /> Compartir por WhatsApp
                 </button>
-                <button className="btn btn-outline-secondary d-inline-flex align-items-center gap-2" onClick={() => void copiar()}>
+                <button className="btn btn-outline-secondary inline-flex items-center gap-2" onClick={() => void copiar()}>
                   <Icono nombre="copiar" size={18} /> Copiar enlace
                 </button>
-                <a className="btn btn-outline-secondary d-inline-flex align-items-center gap-2" href="/carta" target="_blank" rel="noopener noreferrer">
+                <a className="btn btn-outline-secondary inline-flex items-center gap-2" href="/carta" target="_blank" rel="noopener noreferrer">
                   <Icono nombre="ojo" size={18} /> Ver como cliente
                 </a>
               </div>
               {esLocal(enlace) && (
-                <div className="alert alert-warning py-2 mb-0 small">
+                <div className="alert alert-warning py-2 mb-0 text-sm">
                   Este enlace solo se abre dentro de tu red. Para que tus clientes lo vean, publica el sistema en internet (mira el README).
                 </div>
               )}
             </div>
-            <div className="col-12 col-md-4 text-center">
+            <div className="col-span-12 md:col-span-4 text-center">
               {qr && <img className="qr-carta" src={qr} alt={`Código QR de ${enlace}`} />}
-              <a className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2 mt-2" href={qr} download="qr-carta.png">
+              <a className="btn btn-sm btn-outline-secondary inline-flex items-center gap-2 mt-2" href={qr} download="qr-carta.png">
                 <Icono nombre="bajar" size={16} /> Descargar QR
               </a>
             </div>
           </div>
         ) : (
-          <p className="mt-3 mb-0 text-secondary">Activa «Publicar mi carta» más abajo y guarda para obtener el enlace y el código QR.</p>
+          <p className="mt-4 mb-0 text-muted-foreground">Activa «Publicar mi carta» más abajo y guarda para obtener el enlace y el código QR.</p>
         )}
       </section>
 
-      <section className="card shadow-sm mb-3 p-3">
-        <h3 className="h5">Qué ven y cómo piden tus clientes</h3>
-        <div className="row g-3 mt-1">
-          <div className="col-12 col-md-6">
-            <label className="form-label small fw-semibold text-secondary mb-1" htmlFor="c-wa">WhatsApp del negocio (a este número llegan los pedidos)</label>
+      <section className="card shadow-sm mb-4 p-4">
+        <h3 className="text-lg font-semibold">Qué ven y cómo piden tus clientes</h3>
+        <div className="grid grid-cols-12 gap-4 mt-1">
+          <div className="col-span-12 md:col-span-6">
+            <label className="form-label text-sm font-semibold text-muted-foreground mb-1" htmlFor="c-wa">WhatsApp del negocio (a este número llegan los pedidos)</label>
             <div className="input-group">
               <span className="input-group-text">+591</span>
               <input id="c-wa" className="form-control" inputMode="numeric" maxLength={8} value={whatsapp} placeholder="71234567" onChange={(e) => setWhatsapp(e.target.value.replace(/\D/g, ''))} />
             </div>
           </div>
-          <div className="col-12 col-md-6">
-            <label className="form-label small fw-semibold text-secondary mb-1" htmlFor="c-desc">Frase de presentación</label>
+          <div className="col-span-12 md:col-span-6">
+            <label className="form-label text-sm font-semibold text-muted-foreground mb-1" htmlFor="c-desc">Frase de presentación</label>
             <input id="c-desc" className="form-control" maxLength={200} value={descripcion} placeholder="Hamburguesas artesanales todos los días" onChange={(e) => setDescripcion(e.target.value)} />
           </div>
-          <div className="col-12 d-grid gap-2">
+          <div className="col-span-12 grid gap-2">
             <div className="form-check form-switch">
               <input className="form-check-input" type="checkbox" role="switch" id="c-pub" checked={publicada} onChange={(e) => setPublicada(e.target.checked)} />
-              <label className="form-check-label fw-semibold" htmlFor="c-pub">Publicar mi carta</label>
+              <label className="form-check-label font-semibold" htmlFor="c-pub">Publicar mi carta</label>
             </div>
             <div className="form-check form-switch">
               <input className="form-check-input" type="checkbox" role="switch" id="c-pre" checked={precios} onChange={(e) => setPrecios(e.target.checked)} />
@@ -170,35 +170,35 @@ export default function Carta({ cat }: { cat: Catalogo }) {
             </div>
           </div>
         </div>
-        <div className="d-flex align-items-center gap-2 mt-3">
+        <div className="flex items-center gap-2 mt-4">
           <button className="btn btn-primary" disabled={!cambiado || guardando} onClick={() => void guardar()}>{guardando ? 'Guardando…' : 'Guardar cambios'}</button>
           {cambiado && <button className="btn btn-outline-secondary" onClick={descartar}>Descartar</button>}
         </div>
       </section>
 
-      <section className="card shadow-sm mb-3 p-3">
-        <h3 className="h5">Enviar la carta escrita por WhatsApp</h3>
-        <p className="text-secondary">Un mensaje con tus productos y precios por categoría, para mandarlo a un cliente o a un grupo.</p>
-        <pre className="carta-texto small mb-3">{textoCarta}</pre>
+      <section className="card shadow-sm mb-4 p-4">
+        <h3 className="text-lg font-semibold">Enviar la carta escrita por WhatsApp</h3>
+        <p className="text-muted-foreground">Un mensaje con tus productos y precios por categoría, para mandarlo a un cliente o a un grupo.</p>
+        <pre className="carta-texto text-sm mb-4">{textoCarta}</pre>
         <div>
-          <button className="btn btn-outline-secondary d-inline-flex align-items-center gap-2" disabled={!visibles} onClick={() => abrirWhatsapp(textoCarta)}>
+          <button className="btn btn-outline-secondary inline-flex items-center gap-2" disabled={!visibles} onClick={() => abrirWhatsapp(textoCarta)}>
             <Icono nombre="whatsapp" size={18} /> Enviar por WhatsApp
           </button>
         </div>
       </section>
 
-      <section className="card shadow-sm mb-3 p-3">
-        <h3 className="h5">Productos en la carta <span className="text-secondary fs-6">({visibles} de {cat.productos.length})</span></h3>
-        <p className="text-secondary">Elige cuáles se muestran. La descripción y la foto se editan en cada producto.</p>
-        {!cat.productos.length && <p className="text-center text-secondary py-4">Todavía no tienes productos.</p>}
+      <section className="card shadow-sm mb-4 p-4">
+        <h3 className="text-lg font-semibold">Productos en la carta <span className="text-muted-foreground text-base">({visibles} de {cat.productos.length})</span></h3>
+        <p className="text-muted-foreground">Elige cuáles se muestran. La descripción y la foto se editan en cada producto.</p>
+        {!cat.productos.length && <p className="text-center text-muted-foreground py-6">Todavía no tienes productos.</p>}
         <div className="list-group list-group-flush">
           {cat.productos.map((p) => (
-            <div key={p.id} className="list-group-item d-flex justify-content-between align-items-center gap-3 px-0 bg-transparent">
-              <div className="d-flex align-items-center gap-3 min-w-0">
+            <div key={p.id} className="list-group-item flex justify-between items-center gap-4 px-0 bg-transparent">
+              <div className="flex items-center gap-4 min-w-0">
                 <div className="foto-mini">{p.imagenes[0] ? <img src={p.imagenes[0].url} alt="" loading="lazy" /> : <Icono nombre={p.icono} size={22} />}</div>
                 <div className="min-w-0">
-                  <strong className="d-block text-truncate">{p.nombre}</strong>
-                  <small className="text-secondary">{p.categoria || 'Sin categoría'} · {money(p.precio, m)}{!p.activo && ' · oculto en ventas'}</small>
+                  <strong className="block truncate">{p.nombre}</strong>
+                  <small className="text-muted-foreground">{p.categoria || 'Sin categoría'} · {money(p.precio, m)}{!p.activo && ' · oculto en ventas'}</small>
                 </div>
               </div>
               <div className="form-check form-switch m-0">

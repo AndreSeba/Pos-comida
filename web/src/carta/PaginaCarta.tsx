@@ -53,16 +53,16 @@ export default function PaginaCarta() {
 
   if (r.error)
     return (
-      <main className="min-vh-100 d-flex align-items-center justify-content-center p-3 text-center">
+      <main className="min-h-screen flex items-center justify-center p-4 text-center">
         <div>
-          <div className="mb-3 text-secondary"><Icono nombre="carta" size={48} /></div>
-          <h1 className="h4">Esta carta no está disponible por ahora</h1>
-          <p className="text-secondary">Vuelve a intentarlo más tarde o escribe directamente al negocio.</p>
+          <div className="mb-4 text-muted-foreground"><Icono nombre="carta" size={48} /></div>
+          <h1 className="text-xl font-semibold">Esta carta no está disponible por ahora</h1>
+          <p className="text-muted-foreground">Vuelve a intentarlo más tarde o escribe directamente al negocio.</p>
           <button className="btn btn-outline-secondary" onClick={() => void r.recargar()}>Reintentar</button>
         </div>
       </main>
     )
-  if (!carta) return <p className="text-center text-secondary py-5">Cargando la carta…</p>
+  if (!carta) return <p className="text-center text-muted-foreground py-12">Cargando la carta…</p>
 
   const m = carta.moneda
   const visibles = carta.categorias.filter((c) => filtro === 'Todo' || c.nombre === filtro)
@@ -95,23 +95,23 @@ export default function PaginaCarta() {
 
   return (
     <div className="carta-publica">
-      <header className="bg-body border-bottom">
-        <div className="container py-3 d-flex align-items-center gap-3">
+      <header className="bg-background border-b">
+        <div className="mx-auto w-full max-w-6xl px-4 py-4 flex items-center gap-4">
           <LogoNegocio logo={carta.logo} tam={56} />
-          <div className="min-w-0 flex-grow-1">
-            <h1 className="h4 mb-0 text-truncate">{carta.negocio}</h1>
-            {carta.descripcion && <p className="text-secondary mb-0">{carta.descripcion}</p>}
+          <div className="min-w-0 grow">
+            <h1 className="text-xl font-semibold mb-0 truncate">{carta.negocio}</h1>
+            {carta.descripcion && <p className="text-muted-foreground mb-0">{carta.descripcion}</p>}
           </div>
           {carta.whatsapp && !carta.pedidosWhatsapp && (
-            <a className="btn btn-primary d-inline-flex align-items-center gap-2" href={enlaceWhatsapp(`Hola ${carta.negocio}!`, carta.whatsapp)} target="_blank" rel="noopener noreferrer">
-              <Icono nombre="whatsapp" size={18} /> <span className="d-none d-sm-inline">Escribirnos</span>
+            <a className="btn btn-primary inline-flex items-center gap-2" href={enlaceWhatsapp(`Hola ${carta.negocio}!`, carta.whatsapp)} target="_blank" rel="noopener noreferrer">
+              <Icono nombre="whatsapp" size={18} /> <span className="hidden sm:inline">Escribirnos</span>
             </a>
           )}
         </div>
         {carta.categorias.length > 1 && (
-          <div className="container pb-2 d-flex gap-2 overflow-auto">
+          <div className="mx-auto w-full max-w-6xl px-4 pb-2 flex gap-2 overflow-auto">
             {['Todo', ...carta.categorias.map((c) => c.nombre)].map((n) => (
-              <button key={n} className={'btn btn-sm rounded-pill flex-shrink-0 ' + (n === filtro ? 'btn-primary' : 'btn-outline-secondary')} onClick={() => setFiltro(n)}>
+              <button key={n} className={'btn btn-sm rounded-full shrink-0 ' + (n === filtro ? 'btn-primary' : 'btn-outline-secondary')} onClick={() => setFiltro(n)}>
                 {n}
               </button>
             ))}
@@ -119,30 +119,30 @@ export default function PaginaCarta() {
         )}
       </header>
 
-      <main className="container py-3 pb-5">
-        {!carta.categorias.length && <p className="text-center text-secondary py-5">Todavía no hay productos en la carta.</p>}
+      <main className="mx-auto w-full max-w-6xl px-4 py-4 pb-12">
+        {!carta.categorias.length && <p className="text-center text-muted-foreground py-12">Todavía no hay productos en la carta.</p>}
         {visibles.map((cat) => (
-          <section key={cat.nombre} className="mb-3">
-            <h2 className="h6 text-uppercase text-secondary fw-bold mb-2">{cat.nombre}</h2>
-            <div className="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-2">
+          <section key={cat.nombre} className="mb-4">
+            <h2 className="text-base font-semibold uppercase text-muted-foreground font-bold mb-2">{cat.nombre}</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
               {cat.productos.map((p) => (
                 <div key={p.id} className="col">
-                  <article className="card h-100 shadow-sm overflow-hidden carta-item">
+                  <article className="card h-full shadow-sm overflow-hidden carta-item">
                     <div className="carta-foto">
                       {p.imagenes.length > 0 ? (
-                        <button type="button" className="p-0 border-0 bg-transparent w-100 h-100" onClick={() => abrirDetalle(p)} aria-label={`Ver fotos de ${p.nombre}`}>
+                        <button type="button" className="p-0 border-0 bg-transparent w-full h-full" onClick={() => abrirDetalle(p)} aria-label={`Ver fotos de ${p.nombre}`}>
                           <img src={p.imagenes[0]} alt={p.nombre} loading="lazy" className="foto-carta" />
-                          {p.imagenes.length > 1 && <span className="badge text-bg-dark position-absolute bottom-0 end-0 m-1">{p.imagenes.length}</span>}
+                          {p.imagenes.length > 1 && <span className="badge bg-zinc-800 text-white absolute bottom-0 right-0 m-1">{p.imagenes.length}</span>}
                         </button>
                       ) : (
                         <div className="sin-foto"><Icono nombre={p.icono} size={48} /></div>
                       )}
                     </div>
-                    <div className="card-body d-flex flex-column gap-1 py-2 px-3 min-w-0">
-                      <h3 className="h6 mb-0">{p.nombre}</h3>
-                      {p.descripcion && <p className="small text-secondary mb-1 carta-desc">{p.descripcion}</p>}
-                      <div className="mt-auto d-flex justify-content-between align-items-center gap-2">
-                        {p.precio !== null ? <strong className="fs-6">{money(p.precio, m)}</strong> : <span />}
+                    <div className="card-body flex flex-col gap-1 py-2 px-4 min-w-0">
+                      <h3 className="text-base font-semibold mb-0">{p.nombre}</h3>
+                      {p.descripcion && <p className="text-sm text-muted-foreground mb-1 carta-desc">{p.descripcion}</p>}
+                      <div className="mt-auto flex justify-between items-center gap-2">
+                        {p.precio !== null ? <strong className="text-base">{money(p.precio, m)}</strong> : <span />}
                         {carta.pedidosWhatsapp && <Cantidad n={carrito[p.id] || 0} nombre={p.nombre} cambiar={(d) => cambiar(p.id, d)} />}
                       </div>
                     </div>
@@ -155,7 +155,7 @@ export default function PaginaCarta() {
       </main>
 
       {carta.pedidosWhatsapp && unidades > 0 && (
-        <button className="fab-carta btn btn-primary btn-lg shadow d-flex align-items-center justify-content-center gap-2" onClick={() => setPidiendo(true)}>
+        <button className="fab-carta btn btn-primary btn-lg shadow-md flex items-center justify-center gap-2" onClick={() => setPidiendo(true)}>
           <Icono nombre="carrito" size={22} /> Ver mi pedido ({unidades}){carta.mostrarPrecios && ` · ${money(total, m)}`}
         </button>
       )}
@@ -166,8 +166,8 @@ export default function PaginaCarta() {
           onCerrar={() => setDetalle(null)}
           pie={
             carta.pedidosWhatsapp ? (
-              <div className="d-flex align-items-center justify-content-between w-100 gap-2">
-                {detalle.precio !== null ? <strong className="fs-5">{money(detalle.precio, m)}</strong> : <span />}
+              <div className="flex items-center justify-between w-full gap-2">
+                {detalle.precio !== null ? <strong className="text-xl">{money(detalle.precio, m)}</strong> : <span />}
                 <Cantidad n={carrito[detalle.id] || 0} nombre={detalle.nombre} cambiar={(d) => cambiar(detalle.id, d)} />
               </div>
             ) : undefined
@@ -194,37 +194,37 @@ export default function PaginaCarta() {
           titulo="Tu pedido"
           onCerrar={() => setPidiendo(false)}
           pie={
-            <button className="btn btn-primary flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2" disabled={!pedidoValido} onClick={enviar}>
+            <button className="btn btn-primary grow inline-flex items-center justify-center gap-2" disabled={!pedidoValido} onClick={enviar}>
               <Icono nombre="whatsapp" size={20} /> Pedir por WhatsApp
             </button>
           }
         >
-          <div className="list-group list-group-flush mb-3">
+          <div className="list-group list-group-flush mb-4">
             {lineas.map(({ producto, cantidad }) => (
-              <div key={producto.id} className="list-group-item d-flex align-items-center gap-2 px-0 bg-transparent">
-                <div className="flex-grow-1 min-w-0">
+              <div key={producto.id} className="list-group-item flex items-center gap-2 px-0 bg-transparent">
+                <div className="grow min-w-0">
                   {producto.nombre}
-                  {carta.mostrarPrecios && producto.precio !== null && <small className="d-block text-secondary">{money(producto.precio, m)}</small>}
+                  {carta.mostrarPrecios && producto.precio !== null && <small className="block text-muted-foreground">{money(producto.precio, m)}</small>}
                 </div>
                 <Cantidad n={cantidad} nombre={producto.nombre} cambiar={(d) => cambiar(producto.id, d)} variante="secondary" />
               </div>
             ))}
-            {!lineas.length && <p className="text-center text-secondary py-3 mb-0">Tu pedido está vacío.</p>}
+            {!lineas.length && <p className="text-center text-muted-foreground py-4 mb-0">Tu pedido está vacío.</p>}
           </div>
-          {carta.mostrarPrecios && <div className="d-flex justify-content-between fs-5 mb-3"><span>Total</span><strong>{money(total, m)}</strong></div>}
+          {carta.mostrarPrecios && <div className="flex justify-between text-xl mb-4"><span>Total</span><strong>{money(total, m)}</strong></div>}
 
-          <label className="form-label small fw-semibold text-secondary mb-1" htmlFor="ped-nombre">Tu nombre</label>
-          <input id="ped-nombre" className="form-control mb-3" value={datos.nombre} maxLength={60} placeholder="¿A nombre de quién?" onChange={(e) => setDatos({ ...datos, nombre: e.target.value })} />
+          <label className="form-label text-sm font-semibold text-muted-foreground mb-1" htmlFor="ped-nombre">Tu nombre</label>
+          <input id="ped-nombre" className="form-control mb-4" value={datos.nombre} maxLength={60} placeholder="¿A nombre de quién?" onChange={(e) => setDatos({ ...datos, nombre: e.target.value })} />
 
-          <span className="form-label small fw-semibold text-secondary mb-1 d-block">Tipo de pedido</span>
-          <div className="btn-group w-100 mb-3" role="group" aria-label="Tipo de pedido">
+          <span className="form-label text-sm font-semibold text-muted-foreground mb-1 block">Tipo de pedido</span>
+          <div className="btn-group w-full mb-4" role="group" aria-label="Tipo de pedido">
             {TIPOS_PEDIDO.map((t) => (
               <button key={t.id} className={'btn btn-outline-primary' + (datos.entrega === t.id ? ' active' : '')} aria-pressed={datos.entrega === t.id} onClick={() => setDatos({ ...datos, entrega: t.id })}>{t.nombre}</button>
             ))}
           </div>
           {datos.entrega === 'delivery' && (
             <>
-              <label className="form-label small fw-semibold text-secondary mb-1" htmlFor="ped-dir">Tu ubicación (dirección)</label>
+              <label className="form-label text-sm font-semibold text-muted-foreground mb-1" htmlFor="ped-dir">Tu ubicación (dirección)</label>
               <input id="ped-dir" className="form-control mb-2" value={datos.direccion} maxLength={150} placeholder="Calle, número, zona o barrio" onChange={(e) => setDatos({ ...datos, direccion: e.target.value })} />
               {puedeCompartir && (
                 <div className="mb-2">
@@ -233,15 +233,15 @@ export default function PaginaCarta() {
                   </button>
                 </div>
               )}
-              <label className="form-label small fw-semibold text-secondary mb-1" htmlFor="ped-ref">Referencia para encontrarte</label>
+              <label className="form-label text-sm font-semibold text-muted-foreground mb-1" htmlFor="ped-ref">Referencia para encontrarte</label>
               <input id="ped-ref" className="form-control mb-1" value={datos.referencia} maxLength={150} placeholder="Puerta verde, frente a la farmacia…" onChange={(e) => setDatos({ ...datos, referencia: e.target.value })} />
-              {faltaUbicacion && <div className="form-text text-danger mb-3">Para el delivery necesitamos tu ubicación (escrita o compartida) y una referencia.</div>}
-              {!faltaUbicacion && <div className="mb-3" />}
+              {faltaUbicacion && <div className="form-text text-destructive mb-4">Para el delivery necesitamos tu ubicación (escrita o compartida) y una referencia.</div>}
+              {!faltaUbicacion && <div className="mb-4" />}
             </>
           )}
-          <label className="form-label small fw-semibold text-secondary mb-1" htmlFor="ped-nota">Nota (opcional)</label>
+          <label className="form-label text-sm font-semibold text-muted-foreground mb-1" htmlFor="ped-nota">Nota (opcional)</label>
           <input id="ped-nota" className="form-control" value={datos.nota} maxLength={200} placeholder="Sin cebolla, sin picante…" onChange={(e) => setDatos({ ...datos, nota: e.target.value })} />
-          <p className="small text-secondary mt-3 mb-0">Al tocar el botón se abre WhatsApp con tu pedido escrito. El pago y la entrega los coordinas con el negocio.</p>
+          <p className="text-sm text-muted-foreground mt-4 mb-0">Al tocar el botón se abre WhatsApp con tu pedido escrito. El pago y la entrega los coordinas con el negocio.</p>
         </Modal>
       )}
     </div>

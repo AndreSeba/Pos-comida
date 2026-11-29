@@ -43,55 +43,55 @@ export default function Auditoria() {
   const hayFiltro = !!(entidad || accion || usuarioId || desde || hasta)
 
   return (
-    <section className="card shadow-sm mb-3 p-3">
-      <h3 className="h5">Auditoría</h3>
-      <p className="text-secondary">Registro de lo que se hizo en el sistema: quién, cuándo y qué cambió. No se puede editar ni borrar.</p>
-      <div className="row g-2 mb-2">
-        <div className="col-6 col-md-3">
+    <section className="card shadow-sm mb-4 p-4">
+      <h3 className="text-lg font-semibold">Auditoría</h3>
+      <p className="text-muted-foreground">Registro de lo que se hizo en el sistema: quién, cuándo y qué cambió. No se puede editar ni borrar.</p>
+      <div className="grid grid-cols-12 gap-2 mb-2">
+        <div className="col-span-6 md:col-span-3">
           <select className="form-select" aria-label="Qué" value={entidad} onChange={(e) => setEntidad(e.target.value)}>
             <option value="">Todo</option>
             {cat.datos?.entidades.map((x) => <option key={x} value={x}>{x}</option>)}
           </select>
         </div>
-        <div className="col-6 col-md-3">
+        <div className="col-span-6 md:col-span-3">
           <select className="form-select" aria-label="Acción" value={accion} onChange={(e) => setAccion(e.target.value)}>
             <option value="">Toda acción</option>
             {cat.datos?.acciones.map((x) => <option key={x} value={x}>{x}</option>)}
           </select>
         </div>
-        <div className="col-12 col-md-3">
+        <div className="col-span-12 md:col-span-3">
           <select className="form-select" aria-label="Persona" value={usuarioId} onChange={(e) => setUsuarioId(e.target.value)}>
             <option value="">Cualquier persona</option>
             {cat.datos?.usuarios.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}
           </select>
         </div>
-        <div className="col-6 col-md-3"><input className="form-control" type="date" aria-label="Desde" value={desde} onChange={(e) => setDesde(e.target.value)} /></div>
-        <div className="col-6 col-md-3"><input className="form-control" type="date" aria-label="Hasta" value={hasta} onChange={(e) => setHasta(e.target.value)} /></div>
+        <div className="col-span-6 md:col-span-3"><input className="form-control" type="date" aria-label="Desde" value={desde} onChange={(e) => setDesde(e.target.value)} /></div>
+        <div className="col-span-6 md:col-span-3"><input className="form-control" type="date" aria-label="Hasta" value={hasta} onChange={(e) => setHasta(e.target.value)} /></div>
         {hayFiltro && (
-          <div className="col-12 col-md-auto">
+          <div className="col-span-12 col-md-auto">
             <button className="btn btn-outline-secondary" onClick={() => { setEntidad(''); setAccion(''); setUsuarioId(''); setDesde(''); setHasta('') }}>Quitar filtros</button>
           </div>
         )}
       </div>
 
       <Estado cargando={regs.cargando && !regs.datos} error={regs.error} onReintentar={regs.recargar} />
-      {regs.datos && !regs.datos.length && <p className="text-center text-secondary py-4">No hay registros con estos filtros</p>}
+      {regs.datos && !regs.datos.length && <p className="text-center text-muted-foreground py-6">No hay registros con estos filtros</p>}
       <div className="list-group list-group-flush">
         {pag.visibles.map((r) => (
           <div key={r.id} className="list-group-item px-0 bg-transparent">
-            <button type="button" className="btn p-0 w-100 text-start d-flex justify-content-between gap-3 border-0" aria-expanded={abierto === r.id} onClick={() => setAbierto(abierto === r.id ? null : r.id)}>
+            <button type="button" className="btn p-0 w-full text-left flex justify-between gap-4 border-0" aria-expanded={abierto === r.id} onClick={() => setAbierto(abierto === r.id ? null : r.id)}>
               <span>
                 <strong>{r.accion}</strong> · {r.entidad}{r.entidadId && r.entidadId !== '0' ? ` #${r.entidadId}` : ''}
-                <span className="d-block small text-secondary">{r.usuario || 'Sistema'}{r.motivo ? ` · ${r.motivo}` : ''}</span>
+                <span className="block text-sm text-muted-foreground">{r.usuario || 'Sistema'}{r.motivo ? ` · ${r.motivo}` : ''}</span>
               </span>
-              <span className="small text-secondary text-end flex-shrink-0">{fechaCorta(r.fecha)}<br />{horaCorta(r.fecha)}</span>
+              <span className="text-sm text-muted-foreground text-right shrink-0">{fechaCorta(r.fecha)}<br />{horaCorta(r.fecha)}</span>
             </button>
             {abierto === r.id && <Cambios r={r} />}
           </div>
         ))}
       </div>
       <Paginador p={pag} />
-      {regs.datos && regs.datos.length >= 200 && <p className="small text-secondary mt-2 mb-0">Se muestran los 200 más recientes. Usa los filtros para acotar.</p>}
+      {regs.datos && regs.datos.length >= 200 && <p className="text-sm text-muted-foreground mt-2 mb-0">Se muestran los 200 más recientes. Usa los filtros para acotar.</p>}
     </section>
   )
 }
@@ -102,19 +102,19 @@ function Cambios({ r }: { r: RegistroAuditoria }) {
   const campos = [...new Set([...Object.keys(antes ?? {}), ...Object.keys(despues ?? {})])]
   // en un cambio solo interesan los campos distintos; en alta o baja, todos
   const filas = campos.filter((c) => !(antes && despues) || texto(antes[c]) !== texto(despues[c]))
-  if (!filas.length) return <p className="small text-secondary mt-2 mb-0">Sin detalle.</p>
+  if (!filas.length) return <p className="text-sm text-muted-foreground mt-2 mb-0">Sin detalle.</p>
   return (
     <div className="table-responsive mt-2">
-      <table className="table table-sm mb-0 small">
+      <table className="table table-sm mb-0 text-sm">
         <thead>
           <tr><th>Campo</th>{antes && <th>Antes</th>}{despues && <th>Después</th>}</tr>
         </thead>
         <tbody>
           {filas.map((c) => (
             <tr key={c}>
-              <td className="text-secondary">{c}</td>
-              {antes && <td className="text-break">{texto(antes[c])}</td>}
-              {despues && <td className="text-break fw-semibold">{texto(despues[c])}</td>}
+              <td className="text-muted-foreground">{c}</td>
+              {antes && <td className="break-words">{texto(antes[c])}</td>}
+              {despues && <td className="break-words font-semibold">{texto(despues[c])}</td>}
             </tr>
           ))}
         </tbody>
