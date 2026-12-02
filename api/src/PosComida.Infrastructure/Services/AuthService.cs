@@ -20,36 +20,55 @@ public class JwtOptions
     public int HorasVentas { get; set; } = 14;
 }
 
-public class AuthService(PosDbContext db, IOptions<JwtOptions> opts, IAuditoriaService auditoria, ITenantActual tenant) : IAuthService
+public class AuthService(PosDbContext db, IOptions<JwtOptions> opts, IAuditoriaService auditoria, TenantActual tenant) : IAuthService
 {
     private readonly JwtOptions _jwt = opts.Value;
-
-    /// <summary>El código del negocio (lo manda el navegador en X-Negocio); sin un negocio válido no se puede listar ni entrar.</summary>
-    private async Task<string> CodigoNegocioAsync(CancellationToken ct)
-    {
-        var id = tenant.NegocioId ?? throw new DominioException("No encontramos ese negocio. Revisa el código.", 404);
-        return await db.Negocios.Where(n => n.Id == id && n.Activo).Select(n => n.Codigo).FirstOrDefaultAsync(ct)
-            ?? throw new DominioException("No encontramos ese negocio. Revisa el código.", 404);
-    }
-
-    public async Task<List<UsuarioPublicoDto>> UsuariosParaLoginAsync(CancellationToken ct)
-    {
-        await CodigoNegocioAsync(ct);
-        return await db.Usuarios.AsNoTracking().Where(u => u.Activo && u.Rol!.Activo)
-            .Select(u => new { u.Id, u.Nombre, Rol = u.Rol!.Nombre, Admin = u.Rol!.Permisos.Any(p => p.Permiso!.Codigo == Permisos.PanelAdmin) })
-            .OrderBy(u => u.Admin).ThenBy(u => u.Rol).ThenBy(u => u.Nombre).Select(u => new UsuarioPublicoDto(u.Id, u.Nombre, u.Rol, u.Admin)).ToListAsync(ct);
-    }
+    private const int MaxFallos = 5;
+    private static readonly TimeSpan Bloqueo = TimeSpan.FromMinutes(15);
+    // se compara contra esto cuando el usuario no existe, para que tarde lo mismo y no delate qué usuarios hay
+    private static readonly string HashFalso = BCrypt.Net.BCrypt.HashPassword("clave-que-nadie-usa");
 
     public async Task<LoginResponse> LoginAsync(LoginRequest req, CancellationToken ct)
     {
-        var codigo = await CodigoNegocioAsync(ct);
-        var u = await db.Usuarios.AsNoTracking().Include(x => x.Rol).ThenInclude(r => r!.Permisos).ThenInclude(p => p.Permiso)
-            .FirstOrDefaultAsync(x => x.Id == req.UsuarioId && x.Activo && x.Rol!.Activo, ct);
-        // mismo mensaje para usuario inexistente y PIN malo
-        if (u is null || !BCrypt.Net.BCrypt.Verify(req.Pin ?? "", u.PinHash))
+        var nombre = (req.Usuario ?? "").Trim().ToLowerInvariant();
+        // el usuario es único en toda la plataforma: de él sale el negocio
+        var u = nombre.Length is 0 or > 40 ? null
+            : await db.Usuarios.IgnoreQueryFilters().Include(x => x.Rol).ThenInclude(r => r!.Permisos).ThenInclude(p => p.Permiso)
+                .FirstOrDefaultAsync(x => x.NombreUsuario == nombre && db.Negocios.Any(n => n.Id == x.NegocioId && n.Activo), ct);
+
+        if (u is null)
         {
-            await auditoria.RegistrarAsync("Sesion", req.UsuarioId.ToString(), "IngresoFallido", null, null, "PIN incorrecto", u?.Id, u?.Nombre ?? "Desconocido", ct);
-            throw new DominioException("PIN incorrecto", 401);
+            BCrypt.Net.BCrypt.Verify(req.Clave ?? "", HashFalso);
+            throw new DominioException("Usuario o contraseña incorrectos", 401);
+        }
+        tenant.Establecer(u.NegocioId); // desde aquí todo lo que se guarde (auditoría, intentos) cae en su negocio
+
+        if (u.BloqueadoHasta is { } hasta && hasta > DateTimeOffset.UtcNow)
+        {
+            var min = (int)Math.Ceiling((hasta - DateTimeOffset.UtcNow).TotalMinutes);
+            await auditoria.RegistrarAsync("Sesion", u.Id.ToString(), "IngresoBloqueado", null, null, "Cuenta bloqueada por intentos fallidos", u.Id, u.Nombre, ct);
+            throw new DominioException($"Demasiados intentos fallidos. Espera {min} minuto(s) o pide a tu administrador que te desbloquee.", 423);
+        }
+
+        var buena = BCrypt.Net.BCrypt.Verify(req.Clave ?? "", u.PinHash);
+        if (!buena || !u.Activo || !u.Rol!.Activo)
+        {
+            if (!buena)
+            {
+                u.FallosIngreso++;
+                var bloquea = u.FallosIngreso >= MaxFallos;
+                if (bloquea) { u.BloqueadoHasta = DateTimeOffset.UtcNow + Bloqueo; u.FallosIngreso = 0; }
+                await db.SaveChangesAsync(ct);
+                await auditoria.RegistrarAsync("Sesion", u.Id.ToString(), "IngresoFallido", null, null, bloquea ? "Contraseña incorrecta: cuenta bloqueada 15 minutos" : "Contraseña incorrecta", u.Id, u.Nombre, ct);
+            }
+            throw new DominioException("Usuario o contraseña incorrectos", 401);
+        }
+
+        if (u.FallosIngreso != 0 || u.BloqueadoHasta is not null)
+        {
+            u.FallosIngreso = 0;
+            u.BloqueadoHasta = null;
+            await db.SaveChangesAsync(ct);
         }
 
         var permisos = u.Rol!.Permisos.Select(p => p.Permiso!.Codigo).OrderBy(c => c, StringComparer.Ordinal).ToList();
@@ -63,22 +82,39 @@ public class AuthService(PosDbContext db, IOptions<JwtOptions> opts, IAuditoriaS
         claims.AddRange(permisos.Select(p => new Claim("permiso", p)));
         var cred = new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwt.Key)), SecurityAlgorithms.HmacSha256);
         var token = new JwtSecurityToken(_jwt.Issuer, _jwt.Audience, claims, expires: expira.UtcDateTime, signingCredentials: cred);
+        var codigo = await db.Negocios.Where(n => n.Id == u.NegocioId).Select(n => n.Codigo).FirstAsync(ct);
         await auditoria.RegistrarAsync("Sesion", u.Id.ToString(), "Ingreso", null, null, null, u.Id, u.Nombre, ct);
-        return new LoginResponse(new JwtSecurityTokenHandler().WriteToken(token), u.Id, u.Nombre, u.Rol.Nombre, expira, permisos, codigo);
+        return new LoginResponse(new JwtSecurityTokenHandler().WriteToken(token), u.Id, u.Nombre, u.Rol.Nombre, expira, permisos, codigo, u.DebeCambiarClave);
+    }
+
+    public async Task CambiarClaveAsync(int usuarioId, CambiarClaveDto dto, CancellationToken ct)
+    {
+        var u = await db.Usuarios.FirstOrDefaultAsync(x => x.Id == usuarioId && x.Activo, ct) ?? throw new DominioException("Sesión inválida", 401);
+        if (!BCrypt.Net.BCrypt.Verify(dto.ActualClave ?? "", u.PinHash)) throw new DominioException("La contraseña actual no es correcta", 400);
+        var nueva = Credenciales.ValidarClave(dto.NuevaClave);
+        if (nueva == dto.ActualClave) throw new DominioException("La contraseña nueva debe ser distinta de la actual.");
+        u.PinHash = BCrypt.Net.BCrypt.HashPassword(nueva);
+        u.DebeCambiarClave = false;
+        await db.SaveChangesAsync(ct);
+        await auditoria.RegistrarAsync("Usuario", u.Id.ToString(), "CambioClave", null, null, "La persona cambió su propia contraseña", ct: ct);
     }
 }
 
 public class UsuarioService(PosDbContext db, IAuditoriaService auditoria, SesionUsuarioCache sesiones) : IUsuarioService
 {
-    private static UsuarioDto Mapear(Usuario u) => new(u.Id, u.Nombre, u.Rol?.Nombre ?? "", u.RolId, u.Activo);
+    private static UsuarioDto Mapear(Usuario u) =>
+        new(u.Id, u.Nombre, u.NombreUsuario, u.Rol?.Nombre ?? "", u.RolId, u.Activo, u.BloqueadoHasta > DateTimeOffset.UtcNow, u.DebeCambiarClave);
 
     /// <summary>La foto de la persona para la auditoría: nunca el PIN ni su hash.</summary>
-    private object Foto(Usuario u) => new { u.Nombre, u.RolId, Rol = u.Rol?.Nombre, u.Activo };
+    private object Foto(Usuario u) => new { u.Nombre, u.NombreUsuario, u.RolId, Rol = u.Rol?.Nombre, u.Activo };
 
-    private static void ValidarPin(string? pin)
+    /// <summary>El usuario es único en toda la plataforma, no solo en este negocio.</summary>
+    private async Task<string> UsuarioLibreAsync(string? nombreUsuario, int? salvoId, CancellationToken ct)
     {
-        if (pin is null || pin.Length < 4 || pin.Length > 12 || !pin.All(char.IsDigit))
-            throw new DominioException("El PIN debe tener entre 4 y 12 dígitos");
+        var nu = Credenciales.ValidarUsuario(nombreUsuario);
+        if (await db.Usuarios.IgnoreQueryFilters().AnyAsync(x => x.NombreUsuario == nu && x.Id != salvoId, ct))
+            throw new DominioException("Ese usuario ya está en uso. Prueba con otro.", 409);
+        return nu;
     }
 
     private async Task<Rol> LeerRolAsync(int rolId, CancellationToken ct) =>
@@ -91,10 +127,11 @@ public class UsuarioService(PosDbContext db, IAuditoriaService auditoria, Sesion
     {
         var nombre = dto.Nombre?.Trim() ?? "";
         if (nombre.Length == 0) throw new DominioException("El nombre es obligatorio");
-        ValidarPin(dto.Pin);
-        if (await db.Usuarios.AnyAsync(u => u.Nombre == nombre, ct)) throw new DominioException("Ya existe un usuario con ese nombre", 409);
+        var clave = Credenciales.ValidarClave(dto.Clave);
+        var nombreUsuario = await UsuarioLibreAsync(dto.NombreUsuario, null, ct);
+        if (await db.Usuarios.AnyAsync(u => u.Nombre == nombre, ct)) throw new DominioException("Ya existe una persona con ese nombre", 409);
         var rol = await LeerRolAsync(dto.RolId, ct);
-        var u = new Usuario { Nombre = nombre, RolId = rol.Id, Rol = rol, PinHash = BCrypt.Net.BCrypt.HashPassword(dto.Pin), Activo = dto.Activo };
+        var u = new Usuario { Nombre = nombre, NombreUsuario = nombreUsuario, RolId = rol.Id, Rol = rol, PinHash = BCrypt.Net.BCrypt.HashPassword(clave), Activo = dto.Activo, DebeCambiarClave = true };
         db.Usuarios.Add(u);
         await db.SaveChangesAsync(ct);
         await auditoria.RegistrarAsync("Usuario", u.Id.ToString(), "Crear", null, auditoria.Capturar(Foto(u)), ct: ct);
@@ -106,7 +143,8 @@ public class UsuarioService(PosDbContext db, IAuditoriaService auditoria, Sesion
         var u = await db.Usuarios.Include(x => x.Rol).FirstOrDefaultAsync(x => x.Id == id, ct) ?? throw new DominioException("Usuario no encontrado", 404);
         var nombre = dto.Nombre?.Trim() ?? "";
         if (nombre.Length == 0) throw new DominioException("El nombre es obligatorio");
-        if (await db.Usuarios.AnyAsync(x => x.Nombre == nombre && x.Id != id, ct)) throw new DominioException("Ya existe un usuario con ese nombre", 409);
+        if (await db.Usuarios.AnyAsync(x => x.Nombre == nombre && x.Id != id, ct)) throw new DominioException("Ya existe una persona con ese nombre", 409);
+        var nombreUsuario = string.IsNullOrWhiteSpace(dto.NombreUsuario) ? u.NombreUsuario : await UsuarioLibreAsync(dto.NombreUsuario, id, ct);
         var rol = await LeerRolAsync(dto.RolId, ct);
         // nadie se quita el acceso a sí mismo: ni se desactiva ni se cambia de rol
         if (id == usuarioActualId && (!dto.Activo || rol.Id != u.RolId))
@@ -114,18 +152,20 @@ public class UsuarioService(PosDbContext db, IAuditoriaService auditoria, Sesion
 
         var antes = auditoria.Capturar(Foto(u));
         u.Nombre = nombre;
+        u.NombreUsuario = nombreUsuario;
         u.RolId = rol.Id;
         u.Rol = rol;
         u.Activo = dto.Activo;
-        var cambioPin = !string.IsNullOrWhiteSpace(dto.Pin);
+        var cambioPin = !string.IsNullOrWhiteSpace(dto.Clave);
         if (cambioPin)
         {
-            ValidarPin(dto.Pin);
-            u.PinHash = BCrypt.Net.BCrypt.HashPassword(dto.Pin);
+            u.PinHash = BCrypt.Net.BCrypt.HashPassword(Credenciales.ValidarClave(dto.Clave));
+            u.DebeCambiarClave = true; // la puso el administrador: la persona elige la suya al entrar
         }
+        if (dto.Desbloquear || cambioPin) { u.FallosIngreso = 0; u.BloqueadoHasta = null; }
         await db.SaveChangesAsync(ct);
         sesiones.Invalidar();
-        await auditoria.RegistrarAsync("Usuario", u.Id.ToString(), "Actualizar", antes, auditoria.Capturar(Foto(u)), cambioPin ? "Se cambió el PIN" : null, ct: ct);
+        await auditoria.RegistrarAsync("Usuario", u.Id.ToString(), "Actualizar", antes, auditoria.Capturar(Foto(u)), cambioPin ? "Se cambió la contraseña" : dto.Desbloquear ? "Se desbloqueó la cuenta" : null, ct: ct);
         return Mapear(u);
     }
 }

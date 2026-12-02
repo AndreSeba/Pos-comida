@@ -42,8 +42,9 @@ public partial class NegocioService(PosDbContext db, TenantActual tenant) : INeg
             throw new DominioException("El código debe tener de 3 a 40 letras minúsculas, números o guiones (ej. super-chef).");
         if (Reservados.Contains(codigo)) throw new DominioException("Ese código está reservado. Elige otro.");
         var adminNombre = string.IsNullOrWhiteSpace(dto.AdminNombre) ? "Admin" : dto.AdminNombre.Trim();
-        var pin = dto.AdminPin ?? "";
-        if (pin.Length is < 4 or > 12 || !pin.All(char.IsDigit)) throw new DominioException("El PIN del administrador debe tener entre 4 y 12 dígitos.");
+        var adminUsuario = Credenciales.ValidarUsuario(dto.AdminUsuario);
+        var clave = Credenciales.ValidarClave(dto.AdminClave);
+        if (await db.Usuarios.IgnoreQueryFilters().AnyAsync(u => u.NombreUsuario == adminUsuario, ct)) throw new DominioException("Ese usuario ya está en uso. Prueba con otro.", 409);
         if (await db.Negocios.AnyAsync(n => n.Codigo == codigo, ct)) throw new DominioException("Ya existe un negocio con ese código.", 409);
 
         await using var tx = await db.Database.BeginTransactionAsync(ct);
@@ -55,7 +56,7 @@ public partial class NegocioService(PosDbContext db, TenantActual tenant) : INeg
         await SeguridadSeed.AsegurarRolesAsync(db, ct);
         var rolAdmin = await db.Roles.Where(r => r.Nombre == Permisos.RolAdministrador).Select(r => r.Id).FirstAsync(ct);
         db.Configuraciones.Add(new Configuracion { Id = negocio.Id, Negocio = nombre });
-        db.Usuarios.Add(new Usuario { Nombre = adminNombre, RolId = rolAdmin, PinHash = BCrypt.Net.BCrypt.HashPassword(pin) });
+        db.Usuarios.Add(new Usuario { Nombre = adminNombre, NombreUsuario = adminUsuario, RolId = rolAdmin, PinHash = BCrypt.Net.BCrypt.HashPassword(clave), DebeCambiarClave = true });
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
         return new NegocioDto(negocio.Id, negocio.Codigo, nombre, true, negocio.Creado, 1);

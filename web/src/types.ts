@@ -18,6 +18,8 @@ export interface Sesion {
   rol: Rol
   /** código del negocio al que pertenece (ej. 'super-chef') */
   negocio: string
+  /** la contraseña la puso otra persona: debe elegir una propia antes de seguir */
+  debeCambiarClave?: boolean
   /** códigos de permiso del rol (ej. 'ventas.cobrar') */
   permisos: string[]
   expira: string
@@ -48,17 +50,12 @@ export interface Config {
 /** lo único que se ve antes de iniciar sesión */
 export type ConfigPublica = Pick<Config, 'negocio' | 'moneda' | 'colorMarca' | 'logo'>
 
-export interface UsuarioPublico {
-  id: number
-  nombre: string
-  rol: Rol
-  /** tiene acceso de administración */
-  admin: boolean
-}
-
 export interface Usuario {
   id: number
   nombre: string
+  nombreUsuario: string
+  bloqueado: boolean
+  debeCambiarClave: boolean
   rol: Rol
   rolId: number
   activo: boolean

@@ -10,6 +10,8 @@ public class SeedOptions
     /// <summary>PIN con el que se crea el primer administrador (solo si no existe ningún usuario). Cámbialo después de entrar.</summary>
     public string AdminPin { get; set; } = "";
     public string AdminNombre { get; set; } = "Admin";
+    /// <summary>Usuario con el que entra ese primer administrador (su contraseña es AdminPin y se le pide cambiarla al entrar).</summary>
+    public string AdminUsuario { get; set; } = "admin";
     /// <summary>Carga ingredientes y productos de ejemplo la primera vez (útil en desarrollo).</summary>
     public bool Ejemplo { get; set; }
 }
@@ -48,7 +50,7 @@ public static class DbSeeder
                 throw new InvalidOperationException("No hay usuarios y falta Seed:AdminPin (mínimo 4 dígitos) para crear el administrador inicial.");
             db.Usuarios.Add(new Usuario
             {
-                Nombre = opts.AdminNombre, RolId = rolAdminId, PinHash = BCrypt.Net.BCrypt.HashPassword(opts.AdminPin),
+                Nombre = opts.AdminNombre, NombreUsuario = opts.AdminUsuario.Trim().ToLowerInvariant(), DebeCambiarClave = true, RolId = rolAdminId, PinHash = BCrypt.Net.BCrypt.HashPassword(opts.AdminPin),
             });
         }
 

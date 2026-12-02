@@ -7,7 +7,7 @@ public interface ITenantActual
 }
 
 public record NegocioDto(int Id, string Codigo, string Nombre, bool Activo, DateTimeOffset Creado, int Usuarios);
-public record NegocioCrearDto(string? Nombre, string? Codigo, string? AdminNombre, string? AdminPin);
+public record NegocioCrearDto(string? Nombre, string? Codigo, string? AdminNombre, string? AdminUsuario, string? AdminClave);
 
 /// <summary>Administración de la plataforma: dar de alta y suspender negocios. Solo lo usa quien tiene la clave de la plataforma.</summary>
 public interface INegocioService

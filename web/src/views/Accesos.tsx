@@ -70,7 +70,9 @@ function Personas({ sesion, roles, us, usError, onCambio }: { sesion: Sesion; ro
   const pag = usePaginas(us ?? [])
   const [nombre, setNombre] = useState('')
   const [rolId, setRolId] = useState<number | ''>('')
-  const [pin, setPin] = useState('')
+  const [usuario, setUsuario] = useState('')
+  const [clave, setClave] = useState('')
+  const [desbloquear, setDesbloquear] = useState(false)
   const [editId, setEditId] = useState<number | null>(null)
   const [activo, setActivo] = useState(true)
   const rolElegido = rolId === '' ? (activos.find((r) => r.nombre === 'Ventas') ?? activos[0])?.id : rolId
@@ -78,7 +80,9 @@ function Personas({ sesion, roles, us, usError, onCambio }: { sesion: Sesion; ro
   const limpiar = () => {
     setNombre('')
     setRolId('')
-    setPin('')
+    setUsuario('')
+    setClave('')
+    setDesbloquear(false)
     setActivo(true)
     setEditId(null)
   }
@@ -86,7 +90,7 @@ function Personas({ sesion, roles, us, usError, onCambio }: { sesion: Sesion; ro
   const guardar = async () => {
     if (!nombre.trim() || !rolElegido) return
     try {
-      const cuerpo = { nombre: nombre.trim(), rolId: rolElegido, pin: pin || null, activo }
+      const cuerpo = { nombre: nombre.trim(), rolId: rolElegido, nombreUsuario: usuario.trim() || null, clave: clave || null, activo, desbloquear }
       if (editId) await api.put(`/api/usuarios/${editId}`, cuerpo)
       else await api.post('/api/usuarios', cuerpo)
       avisar(editId ? 'Persona actualizada' : 'Persona creada')
@@ -102,7 +106,9 @@ function Personas({ sesion, roles, us, usError, onCambio }: { sesion: Sesion; ro
     setNombre(u.nombre)
     setRolId(u.rolId)
     setActivo(u.activo)
-    setPin('')
+    setUsuario(u.nombreUsuario)
+    setClave('')
+    setDesbloquear(false)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -110,7 +116,7 @@ function Personas({ sesion, roles, us, usError, onCambio }: { sesion: Sesion; ro
     <>
       <section className="card shadow-sm mb-4 p-4">
         <h3 className="text-lg font-semibold">{editId ? 'Editar persona' : 'Agregar persona'}</h3>
-        <p className="text-muted-foreground">Cada persona entra con su PIN (4 a 12 números). Lo que puede hacer lo decide su rol.</p>
+        <p className="text-muted-foreground">Cada persona entra con su usuario y su contraseña (mínimo 8 caracteres); la primera vez elige una propia. Lo que puede hacer lo decide su rol.</p>
         <div className="grid grid-cols-12 gap-4 my-1">
           <label className="col-span-12"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">Nombre</span><input className="form-control" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="María / Caja 2" /></label>
           <label className="col-span-12 sm:col-span-6 md:col-span-4"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">Rol</span>
@@ -118,15 +124,21 @@ function Personas({ sesion, roles, us, usError, onCambio }: { sesion: Sesion; ro
               {activos.map((r) => <option key={r.id} value={r.id}>{r.nombre}</option>)}
             </select>
           </label>
-          <label className="col-span-12 sm:col-span-6 md:col-span-4"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">{editId ? 'PIN nuevo (opcional)' : 'PIN'}</span>
-            <input className="form-control" type="password" inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} maxLength={12} placeholder="••••" />
+          <label className="col-span-12 sm:col-span-6 md:col-span-4"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">Usuario</span>
+            <input className="form-control" value={usuario} onChange={(e) => setUsuario(e.target.value.toLowerCase())} autoCapitalize="none" placeholder="maria.perez" />
+          </label>
+          <label className="col-span-12 sm:col-span-6 md:col-span-4"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">{editId ? 'Contraseña nueva (opcional)' : 'Contraseña inicial'}</span>
+            <input className="form-control" type="text" autoComplete="off" value={clave} onChange={(e) => setClave(e.target.value)} placeholder="mínimo 8 caracteres" />
           </label>
         </div>
         {editId && (
           <div className="form-check my-4"><input className="form-check-input" type="checkbox" id="puede-entrar" checked={activo} disabled={editId === sesion.usuarioId} onChange={(e) => setActivo(e.target.checked)} /><label className="form-check-label" htmlFor="puede-entrar">Puede entrar</label></div>
         )}
+        {editId && us?.find((x) => x.id === editId)?.bloqueado && (
+          <div className="form-check my-4"><input className="form-check-input" type="checkbox" id="desbloquear" checked={desbloquear} onChange={(e) => setDesbloquear(e.target.checked)} /><label className="form-check-label" htmlFor="desbloquear">Desbloquear la cuenta (tuvo demasiados intentos fallidos)</label></div>
+        )}
         <div className="flex items-center gap-2 mt-2">
-          <button className="btn btn-primary" onClick={() => void guardar()} disabled={!nombre.trim() || (!editId && pin.length < 4)}>
+          <button className="btn btn-primary" onClick={() => void guardar()} disabled={!nombre.trim() || usuario.trim().length < 3 || (!editId && clave.length < 8)}>
             {editId ? 'Guardar cambios' : 'Crear'}
           </button>
           {editId && <button className="btn btn-outline-secondary" onClick={limpiar}>Cancelar</button>}
@@ -141,7 +153,7 @@ function Personas({ sesion, roles, us, usError, onCambio }: { sesion: Sesion; ro
             <div key={u.id} className={'list-group-item flex justify-between items-center gap-4 px-0 bg-transparent' + (u.activo ? '' : ' opacity-50')}>
               <div>
                 <strong>{u.nombre}</strong>{u.id === sesion.usuarioId && <small className="text-muted-foreground"> (tú)</small>}
-                <div className="text-muted-foreground text-sm">{u.rol}{!u.activo && ' · sin acceso'}</div>
+                <div className="text-muted-foreground text-sm">{u.rol} · usuario <code>{u.nombreUsuario}</code>{!u.activo && ' · sin acceso'}{u.bloqueado && ' · bloqueado'}</div>
               </div>
               <button className="btn btn-sm btn-outline-secondary" onClick={() => editar(u)}>Editar</button>
             </div>

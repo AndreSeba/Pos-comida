@@ -7,6 +7,7 @@ import Admin from './views/Admin'
 import PaginaCarta from './carta/PaginaCarta'
 import PaginaMesa from './carta/PaginaMesa'
 import Plataforma from './views/Plataforma'
+import CambiarClave from './views/CambiarClave'
 import { puede } from './util'
 
 export default function App() {
@@ -44,7 +45,7 @@ export default function App() {
 
   return (
     <>
-      {!sesion ? <Login /> : puede(sesion, 'panel.admin') ? <Admin sesion={sesion} onSalir={salir} /> : <Ventas sesion={sesion} onSalir={salir} />}
+      {!sesion ? <Login /> : sesion.debeCambiarClave ? <CambiarClave onSalir={salir} /> : puede(sesion, 'panel.admin') ? <Admin sesion={sesion} onSalir={salir} /> : <Ventas sesion={sesion} onSalir={salir} />}
       <Avisos />
     </>
   )

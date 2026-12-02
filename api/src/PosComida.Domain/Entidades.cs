@@ -16,7 +16,15 @@ public class Usuario : IDelNegocio
     public string Nombre { get; set; } = "";
     public int RolId { get; set; }
     public Rol? Rol { get; set; }
+    /// <summary>Lo que escribe para entrar. Es único en toda la plataforma (en minúsculas), y por él se sabe a qué negocio pertenece.</summary>
+    public string NombreUsuario { get; set; } = "";
+    /// <summary>Hash de la contraseña (BCrypt). Se llama PinHash por historia: antes era un PIN.</summary>
     public string PinHash { get; set; } = "";
+    /// <summary>Intentos seguidos con contraseña incorrecta; al llegar al tope la cuenta se bloquea un rato.</summary>
+    public int FallosIngreso { get; set; }
+    public DateTimeOffset? BloqueadoHasta { get; set; }
+    /// <summary>true = la contraseña la puso otra persona (o es el PIN de antes): debe elegir una propia al entrar.</summary>
+    public bool DebeCambiarClave { get; set; }
     public bool Activo { get; set; } = true;
 }
 

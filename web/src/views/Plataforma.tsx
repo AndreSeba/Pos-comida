@@ -38,7 +38,7 @@ async function llamar<T>(clave: string, metodo: string, ruta: string, cuerpo?: u
   return (await r.json()) as T
 }
 
-/** Alta y suspensión de negocios. Se abre en /plataforma y pide la clave de la plataforma (no el PIN de ningún negocio). */
+/** Alta y suspensión de negocios. Se abre en /plataforma y pide la clave de la plataforma (no la contraseña de ningún negocio). */
 export default function Plataforma() {
   const [clave, setClave] = useState(() => {
     try {
@@ -53,7 +53,8 @@ export default function Plataforma() {
   const [nombre, setNombre] = useState('')
   const [codigo, setCodigo] = useState('')
   const [adminNombre, setAdminNombre] = useState('Admin')
-  const [pin, setPin] = useState('')
+  const [adminUsuario, setAdminUsuario] = useState('')
+  const [claveInicial, setClaveInicial] = useState('')
   const [guardando, setGuardando] = useState(false)
 
   const cargar = useCallback(async () => {
@@ -95,11 +96,12 @@ export default function Plataforma() {
   const crear = async () => {
     setGuardando(true)
     try {
-      const n = await llamar<NegocioFila>(clave, 'POST', '/api/plataforma/negocios', { nombre, codigo: codigo || null, adminNombre, adminPin: pin })
+      const n = await llamar<NegocioFila>(clave, 'POST', '/api/plataforma/negocios', { nombre, codigo: codigo || null, adminNombre, adminUsuario, adminClave: claveInicial })
       avisar(`Negocio creado. Código para entrar: ${n.codigo}`)
       setNombre('')
       setCodigo('')
-      setPin('')
+      setAdminUsuario('')
+      setClaveInicial('')
       await cargar()
     } catch (e) {
       avisarError(e)
@@ -118,7 +120,7 @@ export default function Plataforma() {
     }
   }
 
-  const enlaceEntrada = (c: string) => `${window.location.origin}/?negocio=${c}`
+  const enlaceEntrada = () => window.location.origin
 
   if (!clave)
     return (
@@ -160,12 +162,16 @@ export default function Plataforma() {
             <Input id="pa" value={adminNombre} onChange={(e) => setAdminNombre(e.target.value)} />
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="pp">PIN del administrador (4 a 12 dígitos)</Label>
-            <Input id="pp" inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} maxLength={12} />
+            <Label htmlFor="pu">Usuario del administrador</Label>
+            <Input id="pu" value={adminUsuario} onChange={(e) => setAdminUsuario(e.target.value.toLowerCase())} placeholder="admin.superchef" autoCapitalize="none" />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="pp">Contraseña inicial (mínimo 8; la cambiará al entrar)</Label>
+            <Input id="pp" type="text" value={claveInicial} onChange={(e) => setClaveInicial(e.target.value)} autoComplete="off" />
           </div>
         </div>
         <div>
-          <Button onClick={() => void crear()} disabled={guardando || !nombre.trim() || pin.length < 4}><Plus className="size-4" /> Crear negocio</Button>
+          <Button onClick={() => void crear()} disabled={guardando || !nombre.trim() || adminUsuario.length < 3 || claveInicial.length < 8}><Plus className="size-4" /> Crear negocio</Button>
         </div>
       </Card>
 
@@ -177,7 +183,7 @@ export default function Plataforma() {
               <div className="text-sm text-muted-foreground">Código: <code>{n.codigo}</code> · {n.usuarios} persona(s) activa(s)</div>
             </div>
             <div className="flex shrink-0 gap-2">
-              <Button variant="outline" size="sm" onClick={() => { void navigator.clipboard?.writeText(enlaceEntrada(n.codigo)); avisar('Enlace de entrada copiado') }}>
+              <Button variant="outline" size="sm" onClick={() => { void navigator.clipboard?.writeText(enlaceEntrada()); avisar('Enlace de entrada copiado') }}>
                 <Copy className="size-4" /> Enlace
               </Button>
               <Button variant="outline" size="sm" onClick={() => void cambiarActivo(n)}>

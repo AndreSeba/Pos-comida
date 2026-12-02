@@ -1,5 +1,5 @@
 import {
-  BookOpen, ChartColumn, Leaf, LogOut, Menu, PanelLeftClose, QrCode, Receipt, ScrollText, Settings, ShieldCheck, ShoppingBasket, UtensilsCrossed, Wallet, Users, X,
+  BookOpen, ChartColumn, KeyRound, Leaf, LogOut, Menu, PanelLeftClose, QrCode, Receipt, ScrollText, Settings, ShieldCheck, ShoppingBasket, UtensilsCrossed, Wallet, Users, X,
   type LucideIcon,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -7,7 +7,8 @@ import { api } from '../api'
 import { Button } from '../components/ui/button'
 import { cn } from '../lib/utils'
 import type { Config, Ingrediente, Producto, Sesion } from '../types'
-import { Estado, useCarga, useMarca } from '../ui'
+import { Estado, Modal, useCarga, useMarca } from '../ui'
+import { FormCambiarClave } from './CambiarClave'
 import { BotonModo, LogoNegocio } from '../Personalizar'
 import Resumen from './Resumen'
 import Productos from './Productos'
@@ -51,6 +52,7 @@ export default function Admin({ sesion, onSalir }: { sesion: Sesion; onSalir: ()
   const tabs = TABS.filter((t) => puede(sesion, t.permiso))
   const [tab, setTab] = useState<Tab>(tabs[0]?.id ?? 'ajustes')
   const [menuAbierto, setMenuAbierto] = useState(false)
+  const [cambiandoClave, setCambiandoClave] = useState(false)
   const config = useCarga(() => api.get<Config>('/api/config'))
   // solo se piden los datos que el rol puede ver; el resto queda vacío
   const veIngs = puede(sesion, 'ingredientes.gestionar|inventario.ver|productos.ver')
@@ -156,10 +158,14 @@ export default function Admin({ sesion, onSalir }: { sesion: Sesion; onSalir: ()
             <p className="mb-0 truncate text-xs text-muted-foreground">Hola, {sesion.nombre}</p>
           </div>
           <BotonModo />
+          <Button variant="outline" size="sm" onClick={() => setCambiandoClave(true)} aria-label="Cambiar mi contraseña">
+            <KeyRound className="size-4" />
+          </Button>
           <Button variant="outline" size="sm" onClick={onSalir}>
             <LogOut className="size-4" /> <span className="hidden sm:inline">Salir</span>
           </Button>
         </header>
+        {cambiandoClave && <Modal titulo="Cambiar mi contraseña" onCerrar={() => setCambiandoClave(false)}><FormCambiarClave onListo={() => setCambiandoClave(false)} /></Modal>}
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-12 md:px-6">
           {!catalogo && (

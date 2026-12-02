@@ -89,6 +89,8 @@ internal class UsuarioConfig : IEntityTypeConfiguration<Usuario>
         e.Property(x => x.Nombre).HasMaxLength(60).IsRequired();
         e.HasOne(x => x.Rol).WithMany().HasForeignKey(x => x.RolId).OnDelete(DeleteBehavior.Restrict);
         e.Property(x => x.PinHash).HasMaxLength(100).IsRequired();
+        e.Property(x => x.NombreUsuario).HasMaxLength(40).IsRequired();
+        e.HasIndex(x => x.NombreUsuario).IsUnique();
         e.HasIndex(x => new { x.NegocioId, x.Nombre }).IsUnique();
     }
 }

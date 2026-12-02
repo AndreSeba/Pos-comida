@@ -2,25 +2,6 @@ import type { Sesion } from './types'
 
 const BASE: string = import.meta.env.VITE_API_URL ?? ''
 const CLAVE = 'pos-sesion'
-const CLAVE_NEGOCIO = 'pos-negocio'
-
-/* ------------------------------ negocio (el código que se escribe al entrar; se recuerda en el dispositivo) ------------------------------ */
-export function getNegocio(): string {
-  try {
-    return localStorage.getItem(CLAVE_NEGOCIO) ?? ''
-  } catch {
-    return ''
-  }
-}
-
-export function setNegocio(codigo: string) {
-  try {
-    if (codigo) localStorage.setItem(CLAVE_NEGOCIO, codigo)
-    else localStorage.removeItem(CLAVE_NEGOCIO)
-  } catch {
-    /* modo privado */
-  }
-}
 
 /* ------------------------------ sesión (persiste en el dispositivo) ------------------------------ */
 let sesion: Sesion | null = leer()
@@ -76,7 +57,6 @@ async function pedir<T>(metodo: string, ruta: string, cuerpo?: unknown, conSesio
       headers: {
         ...(cuerpo !== undefined ? { 'Content-Type': 'application/json' } : {}),
         ...(sesion && conSesion ? { Authorization: `Bearer ${sesion.token}` } : {}),
-        ...(getNegocio() ? { 'X-Negocio': getNegocio() } : {}),
         ...(cabeceras ?? {}),
       },
       body: cuerpo !== undefined ? JSON.stringify(cuerpo) : undefined,

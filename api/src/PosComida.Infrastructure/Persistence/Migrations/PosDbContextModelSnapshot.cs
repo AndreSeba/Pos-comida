@@ -872,6 +872,15 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                     b.Property<bool>("Activo")
                         .HasColumnType("boolean");
 
+                    b.Property<DateTimeOffset?>("BloqueadoHasta")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("DebeCambiarClave")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("FallosIngreso")
+                        .HasColumnType("integer");
+
                     b.Property<int>("NegocioId")
                         .HasColumnType("integer");
 
@@ -879,6 +888,11 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(60)
                         .HasColumnType("character varying(60)");
+
+                    b.Property<string>("NombreUsuario")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
 
                     b.Property<string>("PinHash")
                         .IsRequired()
@@ -889,6 +903,9 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NombreUsuario")
+                        .IsUnique();
 
                     b.HasIndex("RolId");
 

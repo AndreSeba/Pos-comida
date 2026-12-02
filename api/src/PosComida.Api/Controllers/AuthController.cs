@@ -16,13 +16,18 @@ public static class UserExtensions
 [Route("api/auth")]
 public class AuthController(IAuthService auth) : ControllerBase
 {
-    /// <summary>Lista de personas que pueden entrar (solo nombres) para la pantalla de inicio.</summary>
-    [HttpGet("usuarios")]
-    public Task<List<UsuarioPublicoDto>> Usuarios(CancellationToken ct) => auth.UsuariosParaLoginAsync(ct);
-
     [HttpPost("login")]
     [EnableRateLimiting("login")]
     public Task<LoginResponse> Login(LoginRequest req, CancellationToken ct) => auth.LoginAsync(req, ct);
+
+    [HttpPost("cambiar-clave")]
+    [Authorize]
+    [EnableRateLimiting("login")]
+    public async Task<IActionResult> CambiarClave(CambiarClaveDto dto, CancellationToken ct)
+    {
+        await auth.CambiarClaveAsync(User.UsuarioId(), dto, ct);
+        return NoContent();
+    }
 }
 
 [ApiController]

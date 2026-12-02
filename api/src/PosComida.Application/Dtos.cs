@@ -8,12 +8,12 @@ public class DominioException(string mensaje, int estado = 400) : Exception(mens
 }
 
 // ---- auth
-public record LoginRequest(int UsuarioId, string Pin);
-public record LoginResponse(string Token, int UsuarioId, string Nombre, string Rol, DateTimeOffset Expira, List<string> Permisos, string Negocio);
-public record UsuarioPublicoDto(int Id, string Nombre, string Rol, bool Admin);
+public record LoginRequest(string Usuario, string Clave);
+public record CambiarClaveDto(string ActualClave, string NuevaClave);
+public record LoginResponse(string Token, int UsuarioId, string Nombre, string Rol, DateTimeOffset Expira, List<string> Permisos, string Negocio, bool DebeCambiarClave);
 
-public record UsuarioDto(int Id, string Nombre, string Rol, int RolId, bool Activo);
-public record UsuarioGuardarDto(string Nombre, int RolId, string? Pin, bool Activo);
+public record UsuarioDto(int Id, string Nombre, string NombreUsuario, string Rol, int RolId, bool Activo, bool Bloqueado, bool DebeCambiarClave);
+public record UsuarioGuardarDto(string Nombre, string? NombreUsuario, int RolId, string? Clave, bool Activo, bool Desbloquear = false);
 
 // ---- roles y permisos
 public record PermisoDto(string Codigo, string Nombre, string Grupo);

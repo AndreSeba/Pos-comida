@@ -2,8 +2,8 @@ namespace PosComida.Application;
 
 public interface IAuthService
 {
-    Task<List<UsuarioPublicoDto>> UsuariosParaLoginAsync(CancellationToken ct);
     Task<LoginResponse> LoginAsync(LoginRequest req, CancellationToken ct);
+    Task CambiarClaveAsync(int usuarioId, CambiarClaveDto dto, CancellationToken ct);
 }
 
 /// <summary>Quién está haciendo la petición (lo llena la API desde el token). Así los servicios pueden auditar sin recibirlo en cada método.</summary>
