@@ -9,7 +9,6 @@ import { enlaceCarta, enlaceWhatsapp, mensajeCartaEnTexto, mensajeEnlace } from 
 import type { Catalogo } from './Admin'
 
 const sin591 = (w: string | null) => (w ?? '').replace(/^591/, '')
-const esLocal = (url: string) => /localhost|127\.0\.0\.1|192\.168\.|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\./.test(url)
 
 /** Administración de la carta pública: publicarla, compartirla por WhatsApp y elegir qué productos salen. */
 export default function Carta({ cat }: { cat: Catalogo }) {
@@ -123,11 +122,6 @@ export default function Carta({ cat }: { cat: Catalogo }) {
                   <Icono nombre="ojo" size={18} /> Ver como cliente
                 </a>
               </div>
-              {esLocal(enlace) && (
-                <div className="alert alert-warning py-2 mb-0 text-sm">
-                  Este enlace solo se abre dentro de tu red. Para que tus clientes lo vean, publica el sistema en internet (mira el README).
-                </div>
-              )}
             </div>
             <div className="col-span-12 md:col-span-4 text-center">
               {qr && <img className="qr-carta" src={qr} alt={`Código QR de ${enlace}`} />}

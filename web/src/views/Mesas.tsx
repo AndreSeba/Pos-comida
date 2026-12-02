@@ -8,16 +8,7 @@ import { Estado, avisar, avisarError, useCarga, confirmar } from '../ui'
 import type { Catalogo } from './Admin'
 import { Paginador, usePaginas } from '../paginacion'
 
-const CLAVE_BASE = 'pos-url-qr'
-const baseGuardada = (): string => {
-  try {
-    return localStorage.getItem(CLAVE_BASE) || urlPublica()
-  } catch {
-    return urlPublica()
-  }
-}
 const enlaceDe = (m: Mesa, base: string) => `${base}/mesa/${m.token}`
-const esLocal = /localhost|127\.0\.0\.1|192\.168\.|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\./
 
 const escapar = (t: string) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c)
 
@@ -30,8 +21,7 @@ export default function Mesas({ cat }: { cat: Catalogo }) {
   const [nombre, setNombre] = useState('')
   const [cuantas, setCuantas] = useState('')
   const [enviando, setEnviando] = useState(false)
-  const [base, setBase] = useState(baseGuardada)
-  const [baseTxt, setBaseTxt] = useState(baseGuardada)
+  const base = urlPublica()
   const [guardandoPermiso, setGuardandoPermiso] = useState(false)
   const [editando, setEditando] = useState<{ id: number; nombre: string } | null>(null)
 
@@ -57,19 +47,6 @@ export default function Mesas({ cat }: { cat: Catalogo }) {
     } finally {
       setGuardandoPermiso(false)
     }
-  }
-
-  const guardarBase = () => {
-    const limpia = baseTxt.trim().replace(/\/+$/, '')
-    if (!/^https?:\/\/[^\s/]+/i.test(limpia)) return avisar('Escribe la dirección completa, empezando con http:// o https://', 'error')
-    try {
-      localStorage.setItem(CLAVE_BASE, limpia)
-    } catch {
-      /* modo privado: queda solo mientras la página esté abierta */
-    }
-    setBase(limpia)
-    setBaseTxt(limpia)
-    avisar('Dirección guardada. Los QR se dibujaron de nuevo: imprímelos otra vez.')
   }
 
   const agregar = async () => {
@@ -172,22 +149,6 @@ export default function Mesas({ cat }: { cat: Catalogo }) {
               Encendido: el personal tiene que dejarlo entrar (útil si escanean desde fuera del local).
             </div>
           </div>
-          <div className="mt-4">
-            <label className="form-label text-sm font-semibold text-muted-foreground mb-1" htmlFor="mesa-base">Dirección que abrirán los celulares de los clientes</label>
-            <div className="input-group">
-              <input id="mesa-base" className="form-control" value={baseTxt} placeholder="http://192.168.1.50:5080" inputMode="url" onChange={(e) => setBaseTxt(e.target.value)} />
-              <button className="btn btn-outline-primary" disabled={baseTxt.trim().replace(/\/+$/, '') === base} onClick={guardarBase}>Usar esta dirección</button>
-            </div>
-            <div className="form-text">
-              Sin internet, funciona por la wifi del local: pon la dirección del computador del local en tu red (por ejemplo <code>http://192.168.1.50:5080</code>) y vuelve a imprimir los QR.
-              Se guarda en este navegador.
-            </div>
-          </div>
-          {esLocal.test(base) && (
-            <div className="alert alert-warning mt-4 mb-0">
-              Los QR apuntan a una dirección interna ({base}): los celulares tienen que estar conectados a la misma red o wifi del local. Para usarlos desde cualquier lugar, publica el sistema en internet.
-            </div>
-          )}
           <div className="grid grid-cols-12 gap-2 mt-2">
             <div className="col-span-12 md:col-span-6">
               <label className="form-label text-sm font-semibold text-muted-foreground mb-1" htmlFor="mesa-nueva">Agregar una mesa</label>

@@ -80,10 +80,9 @@ powershell -ExecutionPolicy Bypass -File scripts/servidor-local.ps1 -Demo
 
 El script arranca PostgreSQL, compila la aplicación (`pnpm build`) la primera vez, la copia a `api/src/PosComida.Api/wwwroot` y arranca la API escuchando en toda la red (puerto 5080). Al final imprime la dirección para los demás equipos (por ejemplo `http://192.168.1.50:5080`) y los pasos que faltan, que son del local y no se pueden automatizar:
 
-1. En **Administración → Mesas** pon esa dirección en «Dirección que abrirán los celulares» e imprime los QR (llevan esa dirección).
-2. Abrir el puerto en el Firewall de Windows, una sola vez y como administrador: `New-NetFirewallRule -DisplayName 'POS local' -Direction Inbound -Protocol TCP -LocalPort 5080 -Action Allow -Profile Private`.
-3. Reservar una **IP fija** para ese computador en el router; si cambia, los QR impresos dejan de apuntar a él.
-4. En Android, cuando la wifi avise «sin internet», elegir **mantener la conexión**; si no, el celular usa datos móviles y no llega al local.
+1. Abrir el puerto en el Firewall de Windows, una sola vez y como administrador: `New-NetFirewallRule -DisplayName 'POS local' -Direction Inbound -Protocol TCP -LocalPort 5080 -Action Allow -Profile Private`.
+2. Reservar una **IP fija** para ese computador en el router; si cambia, los demás equipos dejan de encontrarlo.
+3. En Android, cuando la wifi avise «sin internet», elegir **mantener la conexión**; si no, el celular usa datos móviles y no llega al local.
 
 La aplicación no carga nada de internet (ni fuentes ni scripts de terceros). Con `http://` plano el escaneo con la cámara y los pedidos funcionan igual. Si el local se queda sin internet a mitad del servicio, nada cambia; si se cae la wifi un momento, la pantalla del cliente avisa «sin conexión» y su pedido no se pierde.
 
