@@ -52,6 +52,9 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("UsuarioId")
                         .HasColumnType("integer");
 
@@ -70,6 +73,8 @@ namespace PosComida.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("Fecha");
 
+                    b.HasIndex("NegocioId");
+
                     b.HasIndex("Entidad", "EntidadId");
 
                     b.ToTable("auditoria", (string)null);
@@ -85,6 +90,9 @@ namespace PosComida.Infrastructure.Persistence.Migrations
 
                     b.Property<DateTimeOffset>("Fecha")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Nota")
                         .IsRequired()
@@ -106,6 +114,8 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Fecha");
+
+                    b.HasIndex("NegocioId");
 
                     b.HasIndex("UsuarioId");
 
@@ -130,6 +140,9 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                     b.Property<int>("IngredienteId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -142,6 +155,8 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CompraId");
+
+                    b.HasIndex("NegocioId");
 
                     b.ToTable("compra_items", (string)null);
                 });
@@ -183,6 +198,9 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("character varying(80)");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("OrdenCategorias")
                         .IsRequired()
                         .HasColumnType("text");
@@ -201,6 +219,8 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(15)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NegocioId");
 
                     b.ToTable("configuracion", (string)null);
                 });
@@ -230,9 +250,14 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Fecha");
+
+                    b.HasIndex("NegocioId");
 
                     b.ToTable("gastos", (string)null);
                 });
@@ -248,6 +273,9 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                     b.Property<decimal>("Cantidad")
                         .HasPrecision(14, 3)
                         .HasColumnType("numeric(14,3)");
+
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Nombre")
                         .IsRequired()
@@ -273,6 +301,8 @@ namespace PosComida.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("NegocioId");
+
                     b.ToTable("ingredientes", (string)null);
                 });
 
@@ -287,6 +317,9 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                     b.Property<bool>("Activa")
                         .HasColumnType("boolean");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -299,10 +332,10 @@ namespace PosComida.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Nombre")
+                    b.HasIndex("Token")
                         .IsUnique();
 
-                    b.HasIndex("Token")
+                    b.HasIndex("NegocioId", "Nombre")
                         .IsUnique();
 
                     b.ToTable("mesas", (string)null);
@@ -331,7 +364,12 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                     b.Property<int>("MesaId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("NegocioId");
 
                     b.HasIndex("MesaId", "Fin");
 
@@ -347,12 +385,17 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)");
 
                     b.HasKey("MesaSesionId", "ClienteId");
+
+                    b.HasIndex("NegocioId");
 
                     b.ToTable("mesa_sesion_clientes", (string)null);
                 });
@@ -381,6 +424,9 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                     b.Property<int>("MesaId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -390,6 +436,8 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NegocioId");
 
                     b.HasIndex("ClienteId", "MesaId");
 
@@ -419,6 +467,9 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                     b.Property<int>("IngredienteId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Nota")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -441,6 +492,8 @@ namespace PosComida.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("NegocioId");
+
                     b.HasIndex("UsuarioId");
 
                     b.HasIndex("VentaId");
@@ -448,6 +501,33 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                     b.HasIndex("IngredienteId", "Fecha");
 
                     b.ToTable("movimientos_insumo", (string)null);
+                });
+
+            modelBuilder.Entity("PosComida.Domain.Negocio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateTimeOffset>("Creado")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique();
+
+                    b.ToTable("negocios", (string)null);
                 });
 
             modelBuilder.Entity("PosComida.Domain.Pedido", b =>
@@ -486,6 +566,9 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                     b.Property<int?>("MesaSesionId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("NombreCliente")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -509,6 +592,8 @@ namespace PosComida.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("MesaSesionId");
 
+                    b.HasIndex("NegocioId");
+
                     b.HasIndex("UsuarioId");
 
                     b.HasIndex("Estado", "Creado");
@@ -529,6 +614,9 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                     b.Property<int>("Cantidad")
                         .HasColumnType("integer");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -541,6 +629,8 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NegocioId");
 
                     b.HasIndex("PedidoId");
 
@@ -620,6 +710,9 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                         .HasPrecision(5, 2)
                         .HasColumnType("numeric(5,2)");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -641,6 +734,8 @@ namespace PosComida.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("NegocioId");
+
                     b.ToTable("productos", (string)null);
                 });
 
@@ -656,6 +751,9 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("bytea");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("Orden")
                         .HasColumnType("integer");
 
@@ -668,6 +766,8 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(20)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NegocioId");
 
                     b.HasIndex("ProductoId", "Orden");
 
@@ -689,12 +789,17 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                     b.Property<int>("IngredienteId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("ProductoId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
                     b.HasIndex("IngredienteId");
+
+                    b.HasIndex("NegocioId");
 
                     b.HasIndex("ProductoId", "IngredienteId");
 
@@ -720,6 +825,9 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                     b.Property<bool>("EsSistema")
                         .HasColumnType("boolean");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -727,7 +835,7 @@ namespace PosComida.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Nombre")
+                    b.HasIndex("NegocioId", "Nombre")
                         .IsUnique();
 
                     b.ToTable("roles", (string)null);
@@ -741,7 +849,12 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                     b.Property<int>("PermisoId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.HasKey("RolId", "PermisoId");
+
+                    b.HasIndex("NegocioId");
 
                     b.HasIndex("PermisoId");
 
@@ -759,6 +872,9 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                     b.Property<bool>("Activo")
                         .HasColumnType("boolean");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(60)
@@ -774,10 +890,10 @@ namespace PosComida.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Nombre")
-                        .IsUnique();
-
                     b.HasIndex("RolId");
+
+                    b.HasIndex("NegocioId", "Nombre")
+                        .IsUnique();
 
                     b.ToTable("usuarios", (string)null);
                 });
@@ -811,6 +927,9 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("FechaEntrega")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Nota")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -832,6 +951,8 @@ namespace PosComida.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("Fecha");
 
+                    b.HasIndex("NegocioId");
+
                     b.HasIndex("UsuarioId");
 
                     b.ToTable("ventas", (string)null);
@@ -852,6 +973,9 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -868,6 +992,8 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NegocioId");
 
                     b.HasIndex("VentaId");
 
@@ -891,18 +1017,38 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("VentaId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NegocioId");
 
                     b.HasIndex("VentaId");
 
                     b.ToTable("venta_pagos", (string)null);
                 });
 
+            modelBuilder.Entity("PosComida.Domain.Auditoria", b =>
+                {
+                    b.HasOne("PosComida.Domain.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("PosComida.Domain.Compra", b =>
                 {
+                    b.HasOne("PosComida.Domain.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("PosComida.Domain.Usuario", "Usuario")
                         .WithMany()
                         .HasForeignKey("UsuarioId")
@@ -919,6 +1065,48 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                         .HasForeignKey("CompraId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("PosComida.Domain.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PosComida.Domain.Configuracion", b =>
+                {
+                    b.HasOne("PosComida.Domain.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PosComida.Domain.Gasto", b =>
+                {
+                    b.HasOne("PosComida.Domain.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PosComida.Domain.Ingrediente", b =>
+                {
+                    b.HasOne("PosComida.Domain.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PosComida.Domain.Mesa", b =>
+                {
+                    b.HasOne("PosComida.Domain.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("PosComida.Domain.MesaSesion", b =>
@@ -927,6 +1115,12 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("MesaId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PosComida.Domain.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Mesa");
@@ -939,6 +1133,12 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                         .HasForeignKey("MesaSesionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("PosComida.Domain.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("PosComida.Domain.MesaSolicitud", b =>
@@ -948,6 +1148,12 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                         .HasForeignKey("MesaId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("PosComida.Domain.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("PosComida.Domain.MovimientoInsumo", b =>
@@ -956,6 +1162,12 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("IngredienteId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PosComida.Domain.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("PosComida.Domain.Usuario", "Usuario")
@@ -978,6 +1190,12 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                         .HasForeignKey("MesaSesionId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("PosComida.Domain.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("PosComida.Domain.Usuario", "Usuario")
                         .WithMany()
                         .HasForeignKey("UsuarioId")
@@ -990,6 +1208,12 @@ namespace PosComida.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("PosComida.Domain.PedidoItem", b =>
                 {
+                    b.HasOne("PosComida.Domain.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("PosComida.Domain.Pedido", null)
                         .WithMany("Items")
                         .HasForeignKey("PedidoId")
@@ -997,8 +1221,23 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("PosComida.Domain.Producto", b =>
+                {
+                    b.HasOne("PosComida.Domain.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("PosComida.Domain.ProductoImagen", b =>
                 {
+                    b.HasOne("PosComida.Domain.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("PosComida.Domain.Producto", null)
                         .WithMany()
                         .HasForeignKey("ProductoId")
@@ -1014,6 +1253,12 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("PosComida.Domain.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("PosComida.Domain.Producto", null)
                         .WithMany("Receta")
                         .HasForeignKey("ProductoId")
@@ -1023,8 +1268,23 @@ namespace PosComida.Infrastructure.Persistence.Migrations
                     b.Navigation("Ingrediente");
                 });
 
+            modelBuilder.Entity("PosComida.Domain.Rol", b =>
+                {
+                    b.HasOne("PosComida.Domain.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("PosComida.Domain.RolPermiso", b =>
                 {
+                    b.HasOne("PosComida.Domain.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("PosComida.Domain.Permiso", "Permiso")
                         .WithMany()
                         .HasForeignKey("PermisoId")
@@ -1042,6 +1302,12 @@ namespace PosComida.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("PosComida.Domain.Usuario", b =>
                 {
+                    b.HasOne("PosComida.Domain.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("PosComida.Domain.Rol", "Rol")
                         .WithMany()
                         .HasForeignKey("RolId")
@@ -1053,6 +1319,12 @@ namespace PosComida.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("PosComida.Domain.Venta", b =>
                 {
+                    b.HasOne("PosComida.Domain.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("PosComida.Domain.Usuario", "Usuario")
                         .WithMany()
                         .HasForeignKey("UsuarioId")
@@ -1064,6 +1336,12 @@ namespace PosComida.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("PosComida.Domain.VentaItem", b =>
                 {
+                    b.HasOne("PosComida.Domain.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("PosComida.Domain.Venta", null)
                         .WithMany("Items")
                         .HasForeignKey("VentaId")
@@ -1073,6 +1351,12 @@ namespace PosComida.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("PosComida.Domain.VentaPago", b =>
                 {
+                    b.HasOne("PosComida.Domain.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("PosComida.Domain.Venta", null)
                         .WithMany("Pagos")
                         .HasForeignKey("VentaId")

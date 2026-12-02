@@ -16,6 +16,8 @@ export interface Sesion {
   usuarioId: number
   nombre: string
   rol: Rol
+  /** código del negocio al que pertenece (ej. 'super-chef') */
+  negocio: string
   /** códigos de permiso del rol (ej. 'ventas.cobrar') */
   permisos: string[]
   expira: string

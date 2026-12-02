@@ -2,6 +2,25 @@ import type { Sesion } from './types'
 
 const BASE: string = import.meta.env.VITE_API_URL ?? ''
 const CLAVE = 'pos-sesion'
+const CLAVE_NEGOCIO = 'pos-negocio'
+
+/* ------------------------------ negocio (el código que se escribe al entrar; se recuerda en el dispositivo) ------------------------------ */
+export function getNegocio(): string {
+  try {
+    return localStorage.getItem(CLAVE_NEGOCIO) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+export function setNegocio(codigo: string) {
+  try {
+    if (codigo) localStorage.setItem(CLAVE_NEGOCIO, codigo)
+    else localStorage.removeItem(CLAVE_NEGOCIO)
+  } catch {
+    /* modo privado */
+  }
+}
 
 /* ------------------------------ sesión (persiste en el dispositivo) ------------------------------ */
 let sesion: Sesion | null = leer()
@@ -57,6 +76,7 @@ async function pedir<T>(metodo: string, ruta: string, cuerpo?: unknown, conSesio
       headers: {
         ...(cuerpo !== undefined ? { 'Content-Type': 'application/json' } : {}),
         ...(sesion && conSesion ? { Authorization: `Bearer ${sesion.token}` } : {}),
+        ...(getNegocio() ? { 'X-Negocio': getNegocio() } : {}),
         ...(cabeceras ?? {}),
       },
       body: cuerpo !== undefined ? JSON.stringify(cuerpo) : undefined,
@@ -89,10 +109,10 @@ export const api = {
   put: <T>(ruta: string, cuerpo: unknown) => pedir<T>('PUT', ruta, cuerpo),
   del: (ruta: string) => pedir<void>('DELETE', ruta),
   /** para la carta pública: nunca manda la sesión */
-  publico: <T>(ruta: string) => pedir<T>('GET', ruta, undefined, false),
+  publico: <T>(ruta: string, negocio?: string) => pedir<T>('GET', ruta, undefined, false, negocio ? { 'X-Negocio': negocio } : undefined),
   /** para el cliente en su mesa: nunca manda la sesión; se identifica con el código anónimo de su celular */
-  mesa: (cliente: string) => {
-    const h = { 'X-Cliente-Id': cliente }
+  mesa: (cliente: string, token: string) => {
+    const h = { 'X-Cliente-Id': cliente, 'X-Mesa-Token': token }
     return {
       get: <T>(ruta: string) => pedir<T>('GET', ruta, undefined, false, h),
       post: <T>(ruta: string, cuerpo: unknown) => pedir<T>('POST', ruta, cuerpo, false, h),

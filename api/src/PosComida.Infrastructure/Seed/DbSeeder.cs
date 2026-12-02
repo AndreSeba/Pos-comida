@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PosComida.Domain;
 using PosComida.Infrastructure.Persistence;
+using PosComida.Infrastructure.Services;
 
 namespace PosComida.Infrastructure.Seed;
 
@@ -15,15 +16,33 @@ public class SeedOptions
 
 public static class DbSeeder
 {
-    public static async Task SembrarAsync(PosDbContext db, SeedOptions opts, CancellationToken ct = default)
+    public static async Task SembrarAsync(PosDbContext db, SeedOptions opts, TenantActual tenant, CancellationToken ct = default)
     {
-        await SeguridadSeed.AsegurarAsync(db, ct);
+        await SeguridadSeed.AsegurarPermisosAsync(db, ct);
+
+        // base nueva: se crea el primer negocio (en una base que ya tenía datos, la migración ya lo creó)
+        if (!await db.Negocios.AnyAsync(ct))
+        {
+            db.Negocios.Add(new Negocio { Codigo = "principal" });
+            await db.SaveChangesAsync(ct);
+        }
+
+        var hayUsuarios = await db.Usuarios.IgnoreQueryFilters().AnyAsync(ct);
+        var negocios = await db.Negocios.AsNoTracking().OrderBy(n => n.Id).ToListAsync(ct);
+        foreach (var n in negocios)
+        {
+            tenant.Establecer(n.Id);
+            // los roles de cada negocio se ponen al día en cada arranque (un permiso nuevo le llega solo al Administrador)
+            await SeguridadSeed.AsegurarRolesAsync(db, ct);
+            if (!await db.Configuraciones.AnyAsync(ct)) db.Configuraciones.Add(new Configuracion { Id = n.Id });
+            await db.SaveChangesAsync(ct);
+        }
+
+        // el administrador inicial y los datos de ejemplo solo van al primer negocio
+        tenant.Establecer(negocios[0].Id);
         var rolAdminId = await db.Roles.Where(r => r.Nombre == Permisos.RolAdministrador).Select(r => r.Id).FirstAsync(ct);
 
-        if (!await db.Configuraciones.AnyAsync(ct))
-            db.Configuraciones.Add(new Configuracion());
-
-        if (!await db.Usuarios.AnyAsync(ct))
+        if (!hayUsuarios)
         {
             if (opts.AdminPin.Length < 4)
                 throw new InvalidOperationException("No hay usuarios y falta Seed:AdminPin (mínimo 4 dígitos) para crear el administrador inicial.");

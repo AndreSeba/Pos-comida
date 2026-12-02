@@ -19,6 +19,9 @@ public static class DependencyInjection
         services.Configure<JwtOptions>(config.GetSection("Jwt"));
         services.Configure<SeedOptions>(config.GetSection("Seed"));
 
+        services.AddScoped<TenantActual>();
+        services.AddScoped<ITenantActual>(sp => sp.GetRequiredService<TenantActual>());
+        services.AddScoped<INegocioService, NegocioService>();
         services.AddSingleton<SesionUsuarioCache>();
         services.AddScoped<IAuditoriaService, AuditoriaService>();
         services.AddScoped<IRolService, RolService>();

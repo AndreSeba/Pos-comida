@@ -1,9 +1,10 @@
+import { getNegocio, getSesion } from './api'
 import type { Carta, CartaProducto, Producto } from './types'
 import { money } from './util'
 
 /** Base pública de los enlaces que se comparten. En desarrollo es esta misma dirección; en producción conviene fijarla con VITE_PUBLIC_URL. */
 export const urlPublica = (): string => (import.meta.env.VITE_PUBLIC_URL as string | undefined)?.replace(/\/+$/, '') || window.location.origin
-export const enlaceCarta = () => `${urlPublica()}/carta`
+export const enlaceCarta = () => `${urlPublica()}/carta/${getSesion()?.negocio || getNegocio()}`
 
 /** Abre WhatsApp con un texto escrito. Sin número, WhatsApp deja elegir a quién mandárselo. */
 export function enlaceWhatsapp(texto: string, numeroConPais?: string | null): string {

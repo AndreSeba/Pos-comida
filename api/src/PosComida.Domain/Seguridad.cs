@@ -77,8 +77,9 @@ public class Permiso
     public string Grupo { get; set; } = "";
 }
 
-public class Rol
+public class Rol : IDelNegocio
 {
+    public int NegocioId { get; set; }
     public int Id { get; set; }
     public string Nombre { get; set; } = "";
     public string Descripcion { get; set; } = "";
@@ -88,16 +89,18 @@ public class Rol
     public List<RolPermiso> Permisos { get; set; } = [];
 }
 
-public class RolPermiso
+public class RolPermiso : IDelNegocio
 {
+    public int NegocioId { get; set; }
     public int RolId { get; set; }
     public int PermisoId { get; set; }
     public Permiso? Permiso { get; set; }
 }
 
 /// <summary>Quién hizo qué y cuándo. El valor anterior y el nuevo son una foto JSON de la entidad para ver qué cambió campo por campo.</summary>
-public class Auditoria
+public class Auditoria : IDelNegocio
 {
+    public int NegocioId { get; set; }
     public long Id { get; set; }
     public DateTimeOffset Fecha { get; set; } = DateTimeOffset.UtcNow;
     public int? UsuarioId { get; set; }

@@ -20,17 +20,29 @@ public class JwtOptions
     public int HorasVentas { get; set; } = 14;
 }
 
-public class AuthService(PosDbContext db, IOptions<JwtOptions> opts, IAuditoriaService auditoria) : IAuthService
+public class AuthService(PosDbContext db, IOptions<JwtOptions> opts, IAuditoriaService auditoria, ITenantActual tenant) : IAuthService
 {
     private readonly JwtOptions _jwt = opts.Value;
 
-    public async Task<List<UsuarioPublicoDto>> UsuariosParaLoginAsync(CancellationToken ct) =>
-        await db.Usuarios.AsNoTracking().Where(u => u.Activo && u.Rol!.Activo)
+    /// <summary>El código del negocio (lo manda el navegador en X-Negocio); sin un negocio válido no se puede listar ni entrar.</summary>
+    private async Task<string> CodigoNegocioAsync(CancellationToken ct)
+    {
+        var id = tenant.NegocioId ?? throw new DominioException("No encontramos ese negocio. Revisa el código.", 404);
+        return await db.Negocios.Where(n => n.Id == id && n.Activo).Select(n => n.Codigo).FirstOrDefaultAsync(ct)
+            ?? throw new DominioException("No encontramos ese negocio. Revisa el código.", 404);
+    }
+
+    public async Task<List<UsuarioPublicoDto>> UsuariosParaLoginAsync(CancellationToken ct)
+    {
+        await CodigoNegocioAsync(ct);
+        return await db.Usuarios.AsNoTracking().Where(u => u.Activo && u.Rol!.Activo)
             .Select(u => new { u.Id, u.Nombre, Rol = u.Rol!.Nombre, Admin = u.Rol!.Permisos.Any(p => p.Permiso!.Codigo == Permisos.PanelAdmin) })
             .OrderBy(u => u.Admin).ThenBy(u => u.Rol).ThenBy(u => u.Nombre).Select(u => new UsuarioPublicoDto(u.Id, u.Nombre, u.Rol, u.Admin)).ToListAsync(ct);
+    }
 
     public async Task<LoginResponse> LoginAsync(LoginRequest req, CancellationToken ct)
     {
+        var codigo = await CodigoNegocioAsync(ct);
         var u = await db.Usuarios.AsNoTracking().Include(x => x.Rol).ThenInclude(r => r!.Permisos).ThenInclude(p => p.Permiso)
             .FirstOrDefaultAsync(x => x.Id == req.UsuarioId && x.Activo && x.Rol!.Activo, ct);
         // mismo mensaje para usuario inexistente y PIN malo
@@ -46,12 +58,13 @@ public class AuthService(PosDbContext db, IOptions<JwtOptions> opts, IAuditoriaS
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, u.Id.ToString()), new(ClaimTypes.Name, u.Nombre), new(ClaimTypes.Role, u.Rol.Nombre),
+            new("negocio", u.NegocioId.ToString()),
         };
         claims.AddRange(permisos.Select(p => new Claim("permiso", p)));
         var cred = new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwt.Key)), SecurityAlgorithms.HmacSha256);
         var token = new JwtSecurityToken(_jwt.Issuer, _jwt.Audience, claims, expires: expira.UtcDateTime, signingCredentials: cred);
         await auditoria.RegistrarAsync("Sesion", u.Id.ToString(), "Ingreso", null, null, null, u.Id, u.Nombre, ct);
-        return new LoginResponse(new JwtSecurityTokenHandler().WriteToken(token), u.Id, u.Nombre, u.Rol.Nombre, expira, permisos);
+        return new LoginResponse(new JwtSecurityTokenHandler().WriteToken(token), u.Id, u.Nombre, u.Rol.Nombre, expira, permisos, codigo);
     }
 }
 

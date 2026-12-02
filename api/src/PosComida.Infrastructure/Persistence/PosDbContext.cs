@@ -1,11 +1,17 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PosComida.Domain;
+using PosComida.Infrastructure.Services;
 
 namespace PosComida.Infrastructure.Persistence;
 
-public class PosDbContext(DbContextOptions<PosDbContext> options) : DbContext(options)
+public class PosDbContext(DbContextOptions<PosDbContext> options, TenantActual tenant) : DbContext(options)
 {
+    /// <summary>El negocio de esta petición (0 = ninguno: las consultas no devuelven nada). Los filtros de abajo lo leen en cada consulta.</summary>
+    public int NegocioActual => tenant.NegocioId ?? 0;
+
+    public DbSet<Negocio> Negocios => Set<Negocio>();
     public DbSet<Usuario> Usuarios => Set<Usuario>();
     public DbSet<Rol> Roles => Set<Rol>();
     public DbSet<Permiso> Permisos => Set<Permiso>();
@@ -30,8 +36,49 @@ public class PosDbContext(DbContextOptions<PosDbContext> options) : DbContext(op
     public DbSet<MesaSesionCliente> MesaSesionClientes => Set<MesaSesionCliente>();
     public DbSet<MesaSolicitud> MesaSolicitudes => Set<MesaSolicitud>();
 
-    protected override void OnModelCreating(ModelBuilder b) =>
+    protected override void OnModelCreating(ModelBuilder b)
+    {
         b.ApplyConfigurationsFromAssembly(typeof(PosDbContext).Assembly);
+
+        // Multi-negocio: cada tabla del negocio filtra sola por el negocio de la petición, así ninguna consulta puede ver datos de otro.
+        // (Para leer entre negocios hay que pedirlo a propósito con IgnoreQueryFilters.)
+        foreach (var tipo in b.Model.GetEntityTypes().Where(t => typeof(IDelNegocio).IsAssignableFrom(t.ClrType)).Select(t => t.ClrType).ToList())
+        {
+            var e = Expression.Parameter(tipo, "e");
+            var filtro = Expression.Equal(Expression.Property(e, nameof(IDelNegocio.NegocioId)), Expression.Property(Expression.Constant(this), nameof(NegocioActual)));
+            b.Entity(tipo).HasQueryFilter(Expression.Lambda(filtro, e));
+            b.Entity(tipo).HasOne(typeof(Negocio)).WithMany().HasForeignKey(nameof(IDelNegocio.NegocioId)).OnDelete(DeleteBehavior.Restrict);
+        }
+    }
+
+    // todo lo nuevo se guarda con el negocio activo, sin que cada servicio tenga que acordarse
+    private void AsignarNegocio()
+    {
+        foreach (var f in ChangeTracker.Entries<IDelNegocio>().Where(f => f.State == EntityState.Added && f.Entity.NegocioId == 0))
+            f.Entity.NegocioId = tenant.NegocioId ?? throw new InvalidOperationException("No hay un negocio activo para guardar estos datos.");
+    }
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        AsignarNegocio();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        AsignarNegocio();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+}
+
+internal class NegocioConfig : IEntityTypeConfiguration<Negocio>
+{
+    public void Configure(EntityTypeBuilder<Negocio> e)
+    {
+        e.ToTable("negocios");
+        e.Property(x => x.Codigo).HasMaxLength(40).IsRequired();
+        e.HasIndex(x => x.Codigo).IsUnique();
+    }
 }
 
 internal class UsuarioConfig : IEntityTypeConfiguration<Usuario>
@@ -42,7 +89,7 @@ internal class UsuarioConfig : IEntityTypeConfiguration<Usuario>
         e.Property(x => x.Nombre).HasMaxLength(60).IsRequired();
         e.HasOne(x => x.Rol).WithMany().HasForeignKey(x => x.RolId).OnDelete(DeleteBehavior.Restrict);
         e.Property(x => x.PinHash).HasMaxLength(100).IsRequired();
-        e.HasIndex(x => x.Nombre).IsUnique();
+        e.HasIndex(x => new { x.NegocioId, x.Nombre }).IsUnique();
     }
 }
 
@@ -195,7 +242,7 @@ internal class MesaConfig : IEntityTypeConfiguration<Mesa>
         e.ToTable("mesas");
         e.Property(x => x.Nombre).HasMaxLength(40).IsRequired();
         e.Property(x => x.Token).HasMaxLength(40).IsRequired();
-        e.HasIndex(x => x.Nombre).IsUnique();
+        e.HasIndex(x => new { x.NegocioId, x.Nombre }).IsUnique();
         e.HasIndex(x => x.Token).IsUnique();
     }
 }
@@ -307,7 +354,7 @@ internal class RolConfig : IEntityTypeConfiguration<Rol>
         e.ToTable("roles");
         e.Property(x => x.Nombre).HasMaxLength(40).IsRequired();
         e.Property(x => x.Descripcion).HasMaxLength(200).IsRequired();
-        e.HasIndex(x => x.Nombre).IsUnique();
+        e.HasIndex(x => new { x.NegocioId, x.Nombre }).IsUnique();
         e.HasMany(x => x.Permisos).WithOne().HasForeignKey(x => x.RolId).OnDelete(DeleteBehavior.Cascade);
     }
 }

@@ -6,11 +6,8 @@ namespace PosComida.Infrastructure.Seed;
 
 public static class SeguridadSeed
 {
-    /// <summary>
-    /// Deja la seguridad lista, y se puede repetir sin problema: crea los permisos que falten, los roles que trae el sistema y
-    /// vuelve a darle TODOS los permisos al Administrador (así un permiso nuevo llega solo, sin migraciones a mano).
-    /// </summary>
-    public static async Task AsegurarAsync(PosDbContext db, CancellationToken ct = default)
+    /// <summary>Los permisos son los mismos para todos los negocios: crea los que falten y actualiza sus nombres. Se puede repetir sin problema.</summary>
+    public static async Task<Dictionary<string, Permiso>> AsegurarPermisosAsync(PosDbContext db, CancellationToken ct = default)
     {
         var existentes = await db.Permisos.ToDictionaryAsync(p => p.Codigo, ct);
         foreach (var (codigo, nombre, grupo) in Permisos.Catalogo)
@@ -19,6 +16,16 @@ public static class SeguridadSeed
             else db.Permisos.Add(existentes[codigo] = new Permiso { Codigo = codigo, Nombre = nombre, Grupo = grupo });
         }
         await db.SaveChangesAsync(ct);
+        return existentes;
+    }
+
+    /// <summary>
+    /// Deja los roles del negocio activo listos (se puede repetir sin problema): crea los roles que trae el sistema y vuelve a darle
+    /// TODOS los permisos al Administrador, así un permiso nuevo llega solo, sin migraciones a mano.
+    /// </summary>
+    public static async Task AsegurarRolesAsync(PosDbContext db, CancellationToken ct = default)
+    {
+        var existentes = await AsegurarPermisosAsync(db, ct);
 
         var admin = await db.Roles.Include(r => r.Permisos).FirstOrDefaultAsync(r => r.Nombre == Permisos.RolAdministrador, ct);
         if (admin is null)

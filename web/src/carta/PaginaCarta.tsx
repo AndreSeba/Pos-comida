@@ -19,8 +19,8 @@ export function Cantidad({ n, nombre, cambiar, variante = 'primary' }: { n: numb
 }
 
 /** La carta que ve el cliente: abre desde un enlace, sin iniciar sesión. Arma su pedido y se manda por WhatsApp. */
-export default function PaginaCarta() {
-  const r = useCarga(() => api.publico<Carta>('/api/publico/carta'))
+export default function PaginaCarta({ negocio }: { negocio?: string }) {
+  const r = useCarga(() => api.publico<Carta>('/api/publico/carta', negocio), [negocio])
   const carta = r.datos
   useMarca(carta)
 

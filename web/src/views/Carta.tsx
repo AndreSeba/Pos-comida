@@ -119,7 +119,7 @@ export default function Carta({ cat }: { cat: Catalogo }) {
                 <button className="btn btn-outline-secondary inline-flex items-center gap-2" onClick={() => void copiar()}>
                   <Icono nombre="copiar" size={18} /> Copiar enlace
                 </button>
-                <a className="btn btn-outline-secondary inline-flex items-center gap-2" href="/carta" target="_blank" rel="noopener noreferrer">
+                <a className="btn btn-outline-secondary inline-flex items-center gap-2" href={`/carta/${enlace.split('/').pop()}`} target="_blank" rel="noopener noreferrer">
                   <Icono nombre="ojo" size={18} /> Ver como cliente
                 </a>
               </div>

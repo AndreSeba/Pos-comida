@@ -6,6 +6,7 @@ import Ventas from './views/Ventas'
 import Admin from './views/Admin'
 import PaginaCarta from './carta/PaginaCarta'
 import PaginaMesa from './carta/PaginaMesa'
+import Plataforma from './views/Plataforma'
 import { puede } from './util'
 
 export default function App() {
@@ -22,11 +23,21 @@ export default function App() {
       </>
     )
 
-  // la carta de los clientes es pública: se abre con /carta y no pide iniciar sesión
-  if (window.location.pathname.replace(/\/+$/, '') === '/carta')
+  // administración de la plataforma (alta de negocios): /plataforma, con su propia clave
+  if (window.location.pathname.replace(/\/+$/, '') === '/plataforma')
     return (
       <>
-        <PaginaCarta />
+        <Plataforma />
+        <Avisos />
+      </>
+    )
+
+  // la carta de los clientes es pública: se abre con /carta/<código del negocio> y no pide iniciar sesión
+  const carta = /^\/carta(?:\/([^/]+))?$/.exec(window.location.pathname.replace(/\/+$/, ''))
+  if (carta)
+    return (
+      <>
+        <PaginaCarta negocio={carta[1]} />
         <Avisos />
       </>
     )

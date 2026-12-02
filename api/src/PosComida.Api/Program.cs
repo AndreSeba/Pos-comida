@@ -42,7 +42,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
         OnTokenValidated = async ctx =>
         {
             var cache = ctx.HttpContext.RequestServices.GetRequiredService<SesionUsuarioCache>();
-            if (!int.TryParse(ctx.Principal?.FindFirstValue(ClaimTypes.NameIdentifier), out var id)) { ctx.Fail("Sesión inválida"); return; }
+            if (!int.TryParse(ctx.Principal?.FindFirstValue(ClaimTypes.NameIdentifier), out var id) || ctx.Principal?.FindFirstValue("negocio") is null) { ctx.Fail("Sesión inválida"); return; }
             var actual = await cache.FirmaAsync(id, ctx.HttpContext.RequestAborted);
             var delToken = string.Join(",", ctx.Principal!.FindAll("permiso").Select(c => c.Value).OrderBy(c => c, StringComparer.Ordinal));
             if (actual is null || actual != delToken) ctx.Fail("Sesión desactualizada");
@@ -108,6 +108,7 @@ var archivosWeb = haySitio ? new Microsoft.Extensions.FileProviders.PhysicalFile
 app.UseCors();
 app.UseRateLimiter();
 app.UseAuthentication();
+app.UseMiddleware<TenantMiddleware>();
 app.UseAuthorization();
 app.MapControllers();
 // La aplicación (archivos de wwwroot) se entrega aquí mismo: si la ruta es un archivo que existe, ese archivo; cualquier otra ruta de la
@@ -143,7 +144,7 @@ if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Db:Migr
     var db = scope.ServiceProvider.GetRequiredService<PosDbContext>();
     await db.Database.MigrateAsync();
     var seed = app.Configuration.GetSection("Seed").Get<SeedOptions>() ?? new SeedOptions();
-    await DbSeeder.SembrarAsync(db, seed);
+    await DbSeeder.SembrarAsync(db, seed, scope.ServiceProvider.GetRequiredService<TenantActual>());
 }
 
 app.Run();

@@ -52,10 +52,10 @@ const SEGUNDOS_ACTUALIZAR = 6
  */
 export default function PaginaMesa({ token }: { token: string }) {
   const cliente = useMemo(() => codigoCliente(), [])
-  const mesaApi = useMemo(() => api.mesa(cliente), [cliente])
+  const mesaApi = useMemo(() => api.mesa(cliente, token), [cliente, token])
   const ruta = `/api/publico/mesa/${encodeURIComponent(token)}`
   const r = useCarga(() => mesaApi.get<MesaCarta>(ruta), [token])
-  const pub = useCarga(() => api.publico<ConfigPublica>('/api/config/publica'))
+  const pub = useCarga(() => mesaApi.get<ConfigPublica>('/api/config/publica'))
   const datos = r.datos
   useMarca(datos?.carta ?? pub.datos)
 

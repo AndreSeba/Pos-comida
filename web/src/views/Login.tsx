@@ -1,6 +1,7 @@
-import { ArrowLeft, Delete, Check, ShieldCheck, Receipt } from 'lucide-react'
+import { ArrowLeft, Delete, Check, ShieldCheck, Receipt, Store } from 'lucide-react'
 import { useState } from 'react'
-import { api, mensajeError, setSesion } from '../api'
+import { api, getNegocio, mensajeError, setNegocio, setSesion } from '../api'
+import { Input } from '../components/ui/input'
 import { Button } from '../components/ui/button'
 import { Card } from '../components/ui/card'
 import { cn } from '../lib/utils'
@@ -15,11 +16,21 @@ interface LoginResp {
   rol: Rol
   permisos: string[]
   expira: string
+  negocio: string
+}
+
+/** Un enlace como /?negocio=super-chef deja el código ya escrito en ese dispositivo. */
+function codigoInicial(): string {
+  const q = new URLSearchParams(window.location.search).get('negocio')?.trim().toLowerCase()
+  if (q) setNegocio(q)
+  return getNegocio()
 }
 
 export default function Login() {
-  const usuarios = useCarga(() => api.get<UsuarioPublico[]>('/api/auth/usuarios'))
-  const config = useCarga(() => api.get<ConfigPublica>('/api/config/publica'))
+  const [codigo, setCodigo] = useState(codigoInicial)
+  const [escrito, setEscrito] = useState('')
+  const usuarios = useCarga(() => (codigo ? api.get<UsuarioPublico[]>('/api/auth/usuarios') : Promise.resolve([] as UsuarioPublico[])), [codigo])
+  const config = useCarga(() => (codigo ? api.get<ConfigPublica>('/api/config/publica') : Promise.resolve(null)), [codigo])
   useMarca(config.datos)
   const [elegido, setElegido] = useState<UsuarioPublico | null>(null)
   const [pin, setPin] = useState('')
@@ -31,7 +42,7 @@ export default function Login() {
     setEnviando(true)
     try {
       const r = await api.post<LoginResp>('/api/auth/login', { usuarioId: elegido.id, pin })
-      const s: Sesion = { token: r.token, usuarioId: r.usuarioId, nombre: r.nombre, rol: r.rol, permisos: r.permisos, expira: r.expira }
+      const s: Sesion = { token: r.token, usuarioId: r.usuarioId, nombre: r.nombre, rol: r.rol, permisos: r.permisos, expira: r.expira, negocio: r.negocio }
       setSesion(s)
     } catch (e) {
       setError(mensajeError(e))
@@ -47,6 +58,21 @@ export default function Login() {
     else if (pin.length < 12) setPin((p) => p + t)
   }
 
+  const cambiarNegocio = () => {
+    setNegocio('')
+    setCodigo('')
+    setEscrito('')
+    setElegido(null)
+    setPin('')
+    setError('')
+  }
+  const usarCodigo = () => {
+    const c = escrito.trim().toLowerCase()
+    if (!c) return
+    setNegocio(c)
+    setCodigo(c)
+  }
+
   const admins = usuarios.datos?.filter((u) => u.admin) ?? []
   const vendedores = usuarios.datos?.filter((u) => !u.admin) ?? []
 
@@ -56,10 +82,20 @@ export default function Login() {
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60rem_40rem_at_50%_-10%,color-mix(in_srgb,var(--primary)_22%,transparent),transparent)]" />
       <Card className="w-full max-w-[400px] gap-0 rounded-2xl p-7 text-center shadow-xl">
         <LogoNegocio logo={config.datos?.logo} />
-        <h1 className="mb-1 mt-2 text-2xl">{config.datos?.negocio ?? 'Punto de venta'}</h1>
-        <p className="mb-5 text-sm text-muted-foreground">{elegido ? 'Escribe tu PIN para entrar' : 'Inicia sesión para continuar'}</p>
+        <h1 className="mb-1 mt-2 text-2xl">{codigo ? (config.datos?.negocio ?? 'Punto de venta') : 'Punto de venta'}</h1>
+        <p className="mb-5 text-sm text-muted-foreground">
+          {!codigo ? 'Escribe el código de tu negocio' : elegido ? 'Escribe tu PIN para entrar' : 'Inicia sesión para continuar'}
+        </p>
 
-        {!elegido && (
+        {!codigo && (
+          <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); usarCodigo() }}>
+            <Input autoFocus value={escrito} onChange={(e) => setEscrito(e.target.value)} placeholder="ej. super-chef" autoCapitalize="none" autoCorrect="off" aria-label="Código del negocio" className="text-center" />
+            <Button size="lg" type="submit" disabled={!escrito.trim()}><Store className="size-4" /> Continuar</Button>
+            <p className="mb-0 text-xs text-muted-foreground">Es el código que te dio quien administra tu negocio.</p>
+          </form>
+        )}
+
+        {codigo && !elegido && (
           <div className="grid gap-3">
             <Estado cargando={usuarios.cargando} error={usuarios.error} onReintentar={usuarios.recargar} />
             {vendedores.length > 0 && <p className="mb-0 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">¿Quién eres?</p>}
@@ -74,10 +110,13 @@ export default function Login() {
                 <ShieldCheck className="size-4" /> {u.nombre}
               </Button>
             ))}
+            <Button variant="ghost" className="mt-2 text-muted-foreground" onClick={cambiarNegocio}>
+              <Store className="size-4" /> Cambiar de negocio ({codigo})
+            </Button>
           </div>
         )}
 
-        {elegido && (
+        {codigo && elegido && (
           <div className="grid gap-4">
             <p className="mb-0 text-sm text-muted-foreground">Hola, <strong className="text-foreground">{elegido.nombre}</strong></p>
             <div className="flex justify-center gap-2 pin-puntos" aria-label={`${pin.length} dígitos escritos`}>

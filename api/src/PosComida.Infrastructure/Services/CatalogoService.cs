@@ -5,7 +5,7 @@ using PosComida.Infrastructure.Persistence;
 
 namespace PosComida.Infrastructure.Services;
 
-public class CatalogoService(PosDbContext db, IAuditoriaService auditoria) : ICatalogoService
+public class CatalogoService(PosDbContext db, IAuditoriaService auditoria, ITenantActual tenant) : ICatalogoService
 {
     // ---------------------------------------------------------------- config
     public async Task<ConfigDto> ObtenerConfigAsync(CancellationToken ct)
@@ -67,7 +67,7 @@ public class CatalogoService(PosDbContext db, IAuditoriaService auditoria) : ICa
     public async Task<ConfigDto> GuardarConfigAsync(ConfigDto dto, CancellationToken ct)
     {
         var c = await db.Configuraciones.FirstOrDefaultAsync(ct);
-        if (c is null) db.Configuraciones.Add(c = new Configuracion());
+        if (c is null) db.Configuraciones.Add(c = new Configuracion { Id = tenant.NegocioId ?? 0 });
         var antesCfg = auditoria.Capturar(FotoCfg(c));
         c.Negocio = string.IsNullOrWhiteSpace(dto.Negocio) ? "Mi Negocio" : dto.Negocio.Trim();
         c.Moneda = string.IsNullOrWhiteSpace(dto.Moneda) ? "Bs" : dto.Moneda.Trim();
@@ -273,7 +273,7 @@ public class CatalogoService(PosDbContext db, IAuditoriaService auditoria) : ICa
             p.EnCarta = items[i].EnCarta;
         }
         var c = await db.Configuraciones.FirstOrDefaultAsync(ct);
-        if (c is null) db.Configuraciones.Add(c = new Configuracion());
+        if (c is null) db.Configuraciones.Add(c = new Configuracion { Id = tenant.NegocioId ?? 0 });
         c.OrdenCategorias = OrdenMenu.Escribir(categorias);
         await db.SaveChangesAsync(ct);
         await auditoria.RegistrarAsync("Menú", "orden", "Reordenar", antes, auditoria.Capturar(new { Categorias = categorias, Productos = items.Count }), ct: ct);

@@ -52,7 +52,7 @@ public class CartaService(PosDbContext db) : ICartaService
 
     public async Task<(byte[] Datos, string Tipo)?> ObtenerImagenAsync(int imagenId, CancellationToken ct)
     {
-        var f = await db.ProductoImagenes.AsNoTracking().FirstOrDefaultAsync(x => x.Id == imagenId, ct);
+        var f = await db.ProductoImagenes.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(x => x.Id == imagenId, ct); // el id es único; el enlace de la foto no lleva el negocio
         return f is null ? null : (f.Datos, f.TipoMime);
     }
 }

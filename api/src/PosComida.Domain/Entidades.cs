@@ -9,8 +9,9 @@ public enum UnidadBase { G = 1, Ml = 2, U = 3 }
 
 public enum MetodoPago { Efectivo = 1, Qr = 2, Tarjeta = 3 }
 
-public class Usuario
+public class Usuario : IDelNegocio
 {
+    public int NegocioId { get; set; }
     public int Id { get; set; }
     public string Nombre { get; set; } = "";
     public int RolId { get; set; }
@@ -19,8 +20,9 @@ public class Usuario
     public bool Activo { get; set; } = true;
 }
 
-public class Configuracion
+public class Configuracion : IDelNegocio
 {
+    public int NegocioId { get; set; }
     public int Id { get; set; } = 1;
     public string Negocio { get; set; } = "Mi Negocio";
     public string Moneda { get; set; } = "Bs";
@@ -45,8 +47,9 @@ public class Configuracion
     public string OrdenCategorias { get; set; } = "";
 }
 
-public class Ingrediente
+public class Ingrediente : IDelNegocio
 {
+    public int NegocioId { get; set; }
     public int Id { get; set; }
     public string Nombre { get; set; } = "";
     public UnidadBase Unidad { get; set; }
@@ -65,8 +68,9 @@ public class Ingrediente
 public enum TipoMovimiento { Inicial = 1, Compra = 2, Venta = 3, AnulacionVenta = 4, Ajuste = 5, RestauracionVenta = 6 }
 
 /// <summary>El historial (kardex) de un insumo: cada vez que su stock cambia queda una línea con lo que pasó y el saldo resultante.</summary>
-public class MovimientoInsumo
+public class MovimientoInsumo : IDelNegocio
 {
+    public int NegocioId { get; set; }
     public int Id { get; set; }
     public int IngredienteId { get; set; }
     public DateTimeOffset Fecha { get; set; } = DateTimeOffset.UtcNow;
@@ -82,8 +86,9 @@ public class MovimientoInsumo
 }
 
 /// <summary>Una compra de insumos a un proveedor. Al registrarla, el stock de cada insumo sube.</summary>
-public class Compra
+public class Compra : IDelNegocio
 {
+    public int NegocioId { get; set; }
     public int Id { get; set; }
     public DateTimeOffset Fecha { get; set; } = DateTimeOffset.UtcNow;
     public string Proveedor { get; set; } = "";
@@ -94,8 +99,9 @@ public class Compra
     public List<CompraItem> Items { get; set; } = [];
 }
 
-public class CompraItem
+public class CompraItem : IDelNegocio
 {
+    public int NegocioId { get; set; }
     public int Id { get; set; }
     public int CompraId { get; set; }
     public int IngredienteId { get; set; }
@@ -106,8 +112,9 @@ public class CompraItem
     public decimal Total { get; set; }
 }
 
-public class Producto
+public class Producto : IDelNegocio
 {
+    public int NegocioId { get; set; }
     public int Id { get; set; }
     public string Nombre { get; set; } = "";
     public string Categoria { get; set; } = "";
@@ -142,8 +149,9 @@ public class Producto
 }
 
 /// <summary>Imágenes de un producto (hasta 6). Van aparte para no cargar bytes al listar productos. La de Orden 0 es la portada.</summary>
-public class ProductoImagen
+public class ProductoImagen : IDelNegocio
 {
+    public int NegocioId { get; set; }
     public int Id { get; set; }
     public int ProductoId { get; set; }
     public int Orden { get; set; }
@@ -151,8 +159,9 @@ public class ProductoImagen
     public byte[] Datos { get; set; } = [];
 }
 
-public class RecetaLinea
+public class RecetaLinea : IDelNegocio
 {
+    public int NegocioId { get; set; }
     public int Id { get; set; }
     public int ProductoId { get; set; }
     public int IngredienteId { get; set; }
@@ -161,8 +170,9 @@ public class RecetaLinea
     public decimal Cantidad { get; set; }
 }
 
-public class Venta
+public class Venta : IDelNegocio
 {
+    public int NegocioId { get; set; }
     public int Id { get; set; }
     public DateTimeOffset Fecha { get; set; } = DateTimeOffset.UtcNow;
     /// <summary>Una venta puede pagarse con varias formas de pago (pago mixto). La suma de los pagos es el total.</summary>
@@ -187,8 +197,9 @@ public class Venta
 }
 
 /// <summary>Un pedido que todavía no se cobró (cuenta abierta). Al cobrarlo se convierte en una venta.</summary>
-public class Pedido
+public class Pedido : IDelNegocio
 {
+    public int NegocioId { get; set; }
     public int Id { get; set; }
     /// <summary>Número corto del día (1, 2, 3…) para llamarlo en voz alta.</summary>
     public int Numero { get; set; }
@@ -218,8 +229,9 @@ public class Pedido
 /// Una mesa con su código QR. El enlace del QR lleva un <see cref="Token"/> secreto e impredecible (no el número de mesa),
 /// así nadie llega a otra mesa cambiando el enlace. Si el QR se filtra o se pierde, se genera un token nuevo y el anterior deja de servir.
 /// </summary>
-public class Mesa
+public class Mesa : IDelNegocio
 {
+    public int NegocioId { get; set; }
     public int Id { get; set; }
     public string Nombre { get; set; } = "";
     public string Token { get; set; } = "";
@@ -232,8 +244,9 @@ public class Mesa
 /// haber entrado a la sesión. Se entra solo durante la <see cref="IngresoHasta"/> que abre el personal, o con el permiso del personal (una solicitud).
 /// Al cerrarse la sesión todos los celulares dejan de poder pedir.
 /// </summary>
-public class MesaSesion
+public class MesaSesion : IDelNegocio
 {
+    public int NegocioId { get; set; }
     public int Id { get; set; }
     public int MesaId { get; set; }
     public Mesa? Mesa { get; set; }
@@ -246,8 +259,9 @@ public class MesaSesion
 }
 
 /// <summary>Un celular que ya entró a la sesión (solo estos pueden pedir) y el nombre con el que entró.</summary>
-public class MesaSesionCliente
+public class MesaSesionCliente : IDelNegocio
 {
+    public int NegocioId { get; set; }
     public int MesaSesionId { get; set; }
     public string ClienteId { get; set; } = "";
     public string Nombre { get; set; } = "";
@@ -256,8 +270,9 @@ public class MesaSesionCliente
 public enum EstadoSolicitud { Pendiente = 1, Aceptada = 2, Rechazada = 3 }
 
 /// <summary>Un cliente escaneó el QR fuera de la ventana de ingreso (o con la mesa libre) y espera que el personal lo deje entrar.</summary>
-public class MesaSolicitud
+public class MesaSolicitud : IDelNegocio
 {
+    public int NegocioId { get; set; }
     public int Id { get; set; }
     public int MesaId { get; set; }
     public string ClienteId { get; set; } = "";
@@ -268,8 +283,9 @@ public class MesaSolicitud
 }
 
 /// <summary>El precio no se guarda: un pedido abierto se cobra al precio de ese momento.</summary>
-public class PedidoItem
+public class PedidoItem : IDelNegocio
 {
+    public int NegocioId { get; set; }
     public int Id { get; set; }
     public int PedidoId { get; set; }
     public int ProductoId { get; set; }
@@ -277,8 +293,9 @@ public class PedidoItem
     public int Cantidad { get; set; }
 }
 
-public class VentaPago
+public class VentaPago : IDelNegocio
 {
+    public int NegocioId { get; set; }
     public int Id { get; set; }
     public int VentaId { get; set; }
     public MetodoPago Metodo { get; set; }
@@ -286,8 +303,9 @@ public class VentaPago
     public decimal Monto { get; set; }
 }
 
-public class VentaItem
+public class VentaItem : IDelNegocio
 {
+    public int NegocioId { get; set; }
     public int Id { get; set; }
     public int VentaId { get; set; }
     public int ProductoId { get; set; }
@@ -297,11 +315,29 @@ public class VentaItem
     public int Cantidad { get; set; }
 }
 
-public class Gasto
+public class Gasto : IDelNegocio
 {
+    public int NegocioId { get; set; }
     public int Id { get; set; }
     public DateTimeOffset Fecha { get; set; } = DateTimeOffset.UtcNow;
     public string Concepto { get; set; } = "";
     public string Categoria { get; set; } = "Otros";
     public decimal Monto { get; set; }
+}
+
+/// <summary>Todo lo que pertenece a un negocio lleva su NegocioId. La base de datos filtra sola por el negocio activo (ver PosDbContext).</summary>
+public interface IDelNegocio
+{
+    int NegocioId { get; set; }
+}
+
+/// <summary>Un cliente de la plataforma (un local). Su <see cref="Codigo"/> es lo que escriben sus empleados para entrar y va en el enlace de su carta.</summary>
+public class Negocio
+{
+    public int Id { get; set; }
+    /// <summary>En minúsculas, números y guiones (ej. «super-chef»).</summary>
+    public string Codigo { get; set; } = "";
+    /// <summary>false = el negocio está suspendido: nadie entra y su carta y mesas dejan de responder.</summary>
+    public bool Activo { get; set; } = true;
+    public DateTimeOffset Creado { get; set; } = DateTimeOffset.UtcNow;
 }

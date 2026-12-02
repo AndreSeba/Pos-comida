@@ -9,7 +9,7 @@ public class DominioException(string mensaje, int estado = 400) : Exception(mens
 
 // ---- auth
 public record LoginRequest(int UsuarioId, string Pin);
-public record LoginResponse(string Token, int UsuarioId, string Nombre, string Rol, DateTimeOffset Expira, List<string> Permisos);
+public record LoginResponse(string Token, int UsuarioId, string Nombre, string Rol, DateTimeOffset Expira, List<string> Permisos, string Negocio);
 public record UsuarioPublicoDto(int Id, string Nombre, string Rol, bool Admin);
 
 public record UsuarioDto(int Id, string Nombre, string Rol, int RolId, bool Activo);

@@ -20,7 +20,9 @@ public class SesionUsuarioCache(IServiceScopeFactory scopes)
         if (_cache.TryGetValue(usuarioId, out var c) && c.Vence > DateTime.UtcNow) return c.Firma;
         using var scope = scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PosDbContext>();
-        var u = await db.Usuarios.AsNoTracking().Where(x => x.Id == usuarioId && x.Activo && x.Rol!.Activo)
+        // el id de una persona es único en toda la plataforma: aquí se lee sin filtrar por negocio, pero el negocio debe seguir activo
+        var u = await db.Usuarios.IgnoreQueryFilters().AsNoTracking()
+            .Where(x => x.Id == usuarioId && x.Activo && x.Rol!.Activo && db.Negocios.Any(n => n.Id == x.NegocioId && n.Activo))
             .Select(x => x.Rol!.Permisos.Select(p => p.Permiso!.Codigo).ToList()).FirstOrDefaultAsync(ct);
         var firma = u is null ? null : string.Join(",", u.OrderBy(p => p, StringComparer.Ordinal));
         _cache[usuarioId] = (DateTime.UtcNow + Vida, firma);
