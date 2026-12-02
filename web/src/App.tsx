@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { getSesion, setSesion, suscribirSesion } from './api'
 import { Avisos } from './ui'
 import Login from './views/Login'
@@ -13,6 +13,8 @@ import { puede } from './util'
 export default function App() {
   const sesion = useSyncExternalStore(suscribirSesion, getSesion)
   const salir = () => setSesion(null)
+  // quien administra también puede pasar a la pantalla de cobro y volver al panel
+  const [enCaja, setEnCaja] = useState(false)
 
   // el cliente en su mesa: /mesa/<código secreto del QR>; tampoco pide iniciar sesión
   const mesa = /^\/mesa\/([^/]+)$/.exec(window.location.pathname.replace(/\/+$/, ''))
@@ -45,7 +47,9 @@ export default function App() {
 
   return (
     <>
-      {!sesion ? <Login /> : sesion.debeCambiarClave ? <CambiarClave onSalir={salir} /> : puede(sesion, 'panel.admin') ? <Admin sesion={sesion} onSalir={salir} /> : <Ventas sesion={sesion} onSalir={salir} />}
+      {!sesion ? <Login /> : sesion.debeCambiarClave ? <CambiarClave onSalir={salir} /> : puede(sesion, 'panel.admin') ? (
+        enCaja ? <Ventas sesion={sesion} onSalir={salir} onVolver={() => setEnCaja(false)} /> : <Admin sesion={sesion} onSalir={salir} onCaja={() => setEnCaja(true)} />
+      ) : <Ventas sesion={sesion} onSalir={salir} />}
       <Avisos />
     </>
   )

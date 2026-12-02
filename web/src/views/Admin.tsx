@@ -1,5 +1,5 @@
 import {
-  BookOpen, ChartColumn, KeyRound, Leaf, LogOut, Menu, PanelLeftClose, QrCode, Receipt, ScrollText, Settings, ShieldCheck, ShoppingBasket, UtensilsCrossed, Wallet, Users, X,
+  BookOpen, Calculator, ChartColumn, KeyRound, Leaf, LogOut, Menu, PanelLeftClose, QrCode, Receipt, ScrollText, Settings, ShieldCheck, ShoppingBasket, UtensilsCrossed, Wallet, Users, X,
   type LucideIcon,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -48,7 +48,7 @@ export interface Catalogo {
   recargar: () => Promise<void>
 }
 
-export default function Admin({ sesion, onSalir }: { sesion: Sesion; onSalir: () => void }) {
+export default function Admin({ sesion, onSalir, onCaja }: { sesion: Sesion; onSalir: () => void; onCaja: () => void }) {
   const tabs = TABS.filter((t) => puede(sesion, t.permiso))
   const [tab, setTab] = useState<Tab>(tabs[0]?.id ?? 'ajustes')
   const [menuAbierto, setMenuAbierto] = useState(false)
@@ -107,6 +107,11 @@ export default function Admin({ sesion, onSalir }: { sesion: Sesion; onSalir: ()
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-3">
+          {puede(sesion, 'ventas.cobrar|pedidos.tomar|pedidos.cobrar') && (
+            <Button className="mb-4 w-full justify-start gap-3" onClick={onCaja}>
+              <Calculator className="size-[18px]" /> Caja · Cobrar
+            </Button>
+          )}
           {grupos.map((g) => (
             <div key={g} className="mb-4">
               <p className="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{g}</p>

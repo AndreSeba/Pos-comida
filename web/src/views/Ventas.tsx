@@ -24,7 +24,7 @@ const SEGUNDOS_ACTUALIZAR = 12
  * - seguimiento de entrega: lo cobrado queda "por entregar" hasta marcarlo.
  * Un Mesero solo toma pedidos y entrega; no cobra ni ve ventas.
  */
-export default function Ventas({ sesion, onSalir }: { sesion: Sesion; onSalir: () => void }) {
+export default function Ventas({ sesion, onSalir, onVolver }: { sesion: Sesion; onSalir: () => void; onVolver?: () => void }) {
   const puedeCobrar = puede(sesion, 'ventas.cobrar')
   const puedeTurno = puede(sesion, 'ventas.turno')
   const menu = useCarga(() => api.get<ProductoVenta[]>('/api/productos/menu'))
@@ -271,6 +271,7 @@ export default function Ventas({ sesion, onSalir }: { sesion: Sesion; onSalir: (
           )}
           <BotonModo />
           <button className="btn btn-sm btn-outline-secondary" onClick={() => setVerApariencia(true)} aria-label="Apariencia"><Icono nombre="paleta" size={16} /></button>
+          {onVolver && <button className="btn btn-sm btn-primary whitespace-nowrap" onClick={onVolver}>← Panel</button>}
           <button className="btn btn-sm btn-outline-secondary" onClick={onSalir}>Salir</button>
         </div>
       </header>
