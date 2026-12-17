@@ -204,7 +204,8 @@ public class ReporteService(PosDbContext db) : IReporteService
     {
         var ventas = await db.Ventas.AsNoTracking().Include(v => v.Items).Include(v => v.Pagos)
             .Where(v => !v.Anulada && v.Fecha >= desde && v.Fecha < hasta).ToListAsync(ct);
-        var gastos = await db.Gastos.AsNoTracking().Where(g => g.Fecha >= desde && g.Fecha < hasta).ToListAsync(ct);
+        // los insumos ya se descuentan por el costo de lo vendido (se recompran con ese costo): contarlos también como gasto los restaría dos veces
+        var gastos = await db.Gastos.AsNoTracking().Where(g => g.Fecha >= desde && g.Fecha < hasta && g.Categoria != "Insumos").ToListAsync(ct);
 
         // un pago mixto reparte su monto entre las formas de pago que usó
         decimal PorMetodo(MetodoPago m) => ventas.SelectMany(v => v.Pagos).Where(p => p.Metodo == m).Sum(p => p.Monto);
