@@ -5,6 +5,7 @@ import { avisar, avisarError, confirmar } from '../ui'
 import { aBase, costoReceta, costoUnitario, margenReal, money, num, pct, precioSugerido } from '../util'
 import type { Catalogo } from './Admin'
 import { Icono } from '../Icono'
+import { InputNumero } from '../InputNumero'
 import { ICONOS_PRODUCTO } from '../iconos'
 import { Galeria, aGuardar, aItems, type ItemImagen } from '../Galeria'
 import { Paginador, usePaginas } from '../paginacion'
@@ -215,7 +216,7 @@ function Editor({
               </div>
               <div className="col-span-7 sm:col-span-4">
                 <div className="input-group">
-                  <input className="form-control" aria-label="Cantidad" inputMode="decimal" value={l.cantidad ? String(l.cantidad / (grande(unidadLinea[idx]) ? 1000 : 1)) : ''} placeholder="0" onChange={(e) => cambiarLinea(idx, { cantidad: aBase(num(e.target.value), unidadLinea[idx] ?? (ing?.unidad as UnidadCompra)) })} />
+                  <InputNumero className="form-control" aria-label="Cantidad" valor={l.cantidad / (grande(unidadLinea[idx]) ? 1000 : 1)} placeholder="0" onValor={(n) => cambiarLinea(idx, { cantidad: aBase(n, unidadLinea[idx] ?? (ing?.unidad as UnidadCompra)) })} />
                   {ing && ing.unidad !== 'u' ? (
                     <select className="form-select grow-0 w-auto" aria-label="Unidad" value={unidadLinea[idx] ?? ing.unidad} onChange={(e) => setUnidadLinea({ ...unidadLinea, [idx]: e.target.value as UnidadCompra })}>
                       {(ing.unidad === 'g' ? ['g', 'kg'] : ['ml', 'l']).map((u) => <option key={u} value={u}>{u}</option>)}
@@ -241,7 +242,7 @@ function Editor({
           </div>
           <div className="col-span-12 sm:col-span-6">
             <label className="form-label text-sm font-semibold text-muted-foreground mb-1" htmlFor="p-otros">Otros costos por unidad ({m})</label>
-            <input id="p-otros" className="form-control" inputMode="decimal" value={b.otros || ''} placeholder="empaque, gas…" onChange={(e) => setB({ ...b, otros: num(e.target.value) })} />
+            <InputNumero id="p-otros" className="form-control" valor={b.otros} placeholder="empaque, gas…" onValor={(n) => setB({ ...b, otros: n })} />
           </div>
         </div>
       </section>
@@ -257,7 +258,7 @@ function Editor({
           <div className="col-span-6 sm:col-span-4">
             <label className="text-sm font-semibold text-muted-foreground block mb-1" htmlFor="p-margen">Margen que buscas</label>
             <div className="input-group">
-              <input id="p-margen" className="form-control" inputMode="numeric" value={b.margenObjetivo} onChange={(e) => setB({ ...b, margenObjetivo: Math.min(95, num(e.target.value)) })} />
+              <InputNumero id="p-margen" className="form-control" valor={b.margenObjetivo} onValor={(n) => setB({ ...b, margenObjetivo: Math.min(95, n) })} />
               <span className="input-group-text">%</span>
             </div>
           </div>
@@ -277,7 +278,7 @@ function Editor({
               <div className="col-span-12 sm:col-span-5">
                 <div className="input-group">
                   <span className="input-group-text">{m}</span>
-                  <input className="form-control" aria-label="Costo por unidad" inputMode="decimal" value={b.costoManual || ''} placeholder="0" onChange={(e) => setB({ ...b, costoManual: num(e.target.value) })} />
+                  <InputNumero className="form-control" aria-label="Costo por unidad" valor={b.costoManual ?? 0} placeholder="0" onValor={(n) => setB({ ...b, costoManual: n })} />
                 </div>
               </div>
               <div className="col-span-12 col-sm text-muted-foreground text-sm">
