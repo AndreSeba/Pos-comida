@@ -142,7 +142,7 @@ function FormCompra({ cat, onCerrar, onHecha }: { cat: Catalogo; onCerrar: () =>
     return f ? [f] : []
   })
   const [actualizarCostos, setActualizarCostos] = useState(true)
-  const [registrarGasto, setRegistrarGasto] = useState(true)
+  const [registrarGasto, setRegistrarGasto] = useState(false)
   const [guardando, setGuardando] = useState(false)
 
   const total = filas.reduce((s, f) => s + num(f.total), 0)
@@ -241,7 +241,7 @@ function FormCompra({ cat, onCerrar, onHecha }: { cat: Catalogo; onCerrar: () =>
         </div>
         <div className="form-check form-switch">
           <input className="form-check-input" type="checkbox" role="switch" id="c-gasto" checked={registrarGasto} onChange={(e) => setRegistrarGasto(e.target.checked)} />
-          <label className="form-check-label" htmlFor="c-gasto">Anotarla también como gasto de «Insumos»</label>
+          <label className="form-check-label" htmlFor="c-gasto">Anotarla también como gasto <span className="text-muted-foreground">(normalmente NO: el costo de los insumos ya está en tus productos y se restaría dos veces de la utilidad)</span></label>
         </div>
       </div>
 

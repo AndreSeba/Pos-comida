@@ -6,7 +6,8 @@ import { fechaCorta, money, num } from '../util'
 import { Icono } from '../Icono'
 import { Paginador, usePaginas } from '../paginacion'
 
-const CATEGORIAS = ['Insumos', 'Alquiler', 'Servicios', 'Sueldos', 'Gas', 'Transporte', 'Otros']
+// «Insumos» ya no se ofrece: lo que compras para cocinar va en el costo de tus productos, no como gasto
+const CATEGORIAS = ['Alquiler', 'Servicios', 'Sueldos', 'Gas', 'Transporte', 'Otros']
 
 const aInput = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -15,7 +16,7 @@ export default function Gastos({ moneda: m }: { moneda: string }) {
   const g = useCarga(() => api.get<Gasto[]>('/api/gastos'))
   const [concepto, setConcepto] = useState('')
   const [monto, setMonto] = useState('')
-  const [categoria, setCategoria] = useState(CATEGORIAS[0])
+  const [categoria, setCategoria] = useState('Otros')
   const [fecha, setFecha] = useState(aInput(new Date()))
   const [guardando, setGuardando] = useState(false)
 
@@ -62,9 +63,10 @@ export default function Gastos({ moneda: m }: { moneda: string }) {
     <>
       <section className="card shadow-sm mb-4 p-4">
         <h3 className="text-lg font-semibold">Anotar un gasto</h3>
+        <p className="text-muted-foreground text-sm mb-2">Todo lo que anotes aquí se resta de tu utilidad. <strong>No anotes la carne, el pan, las papas ni los empaques:</strong> eso ya está en el costo de tus productos y se descontaría dos veces.</p>
         <div className="grid grid-cols-12 gap-4 my-1">
           <label className="col-span-12"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">¿En qué gastaste?</span>
-            <input className="form-control" value={concepto} onChange={(e) => setConcepto(e.target.value)} placeholder="Compra de carne, alquiler, gas…" />
+            <input className="form-control" value={concepto} onChange={(e) => setConcepto(e.target.value)} placeholder="Alquiler, luz, gas, gasolina…" />
           </label>
           <label className="col-span-12 sm:col-span-6 md:col-span-4"><span className="form-label text-sm font-semibold text-muted-foreground mb-1">Monto ({m})</span>
             <input className="form-control" inputMode="decimal" value={monto} onChange={(e) => setMonto(e.target.value)} placeholder="0" />

@@ -65,7 +65,7 @@ export default function Resumen({ moneda: m }: { moneda: string }) {
             <Kpi titulo="Ventas" valor={money(d.ventas, m)} nota={`${d.pedidos} pedidos`} />
             <Kpi titulo="Costo de lo vendido" valor={money(d.costo, m)} nota={`${pct(d.ventas ? (d.costo / d.ventas) * 100 : 0)} de las ventas`} />
             <Kpi titulo="Ganancia bruta" valor={money(bruta, m)} nota={`margen ${pct(d.ventas ? (bruta / d.ventas) * 100 : 0)}`} tono="text-success" />
-            <Kpi titulo="Gastos" valor={money(d.gastos, m)} nota={`${d.cantGastos} registros · sin insumos (ya van en el costo)`} />
+            <Kpi titulo="Gastos" valor={money(d.gastos, m)} nota={`${d.cantGastos} registros`} />
             <Kpi titulo="Utilidad neta" valor={money(neta, m)} nota="ganancia bruta menos gastos" fondo={neta >= 0 ? 'bg-success/10' : 'bg-destructive/10'} tono={neta >= 0 ? 'text-success' : 'text-destructive'} />
             <Kpi titulo="Ticket promedio" valor={money(d.pedidos ? d.ventas / d.pedidos : 0, m)} nota="por pedido" />
           </div>
