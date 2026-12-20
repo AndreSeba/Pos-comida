@@ -204,7 +204,7 @@ public class ReporteService(PosDbContext db) : IReporteService
     {
         var ventas = await db.Ventas.AsNoTracking().Include(v => v.Items).Include(v => v.Pagos)
             .Where(v => !v.Anulada && v.Fecha >= desde && v.Fecha < hasta).ToListAsync(ct);
-        // todo gasto resta de la utilidad; los insumos NO se anotan como gasto porque ya van en el costo de lo vendido
+        // enfoque de caja: todo gasto (insumos incluidos) resta de la utilidad; el front calcula utilidad = ventas - gastos
         var gastos = await db.Gastos.AsNoTracking().Where(g => g.Fecha >= desde && g.Fecha < hasta).ToListAsync(ct);
 
         // un pago mixto reparte su monto entre las formas de pago que usó

@@ -34,8 +34,28 @@ export default function Resumen({ moneda: m }: { moneda: string }) {
   )
   const d = r.datos
 
+  // en «Hoy» la utilidad se muestra como saldo acumulado del mes: lo que se gasta a la mañana
+  // (antes de vender) se paga con lo ganado en días anteriores, sin mostrar un negativo engañoso
+  const fh = new Date(hoy)
+  const inicioMes = new Date(fh.getFullYear(), fh.getMonth(), 1).getTime()
+  const mes = useCarga(
+    () => rango === 'hoy'
+      ? api.get<ResumenT>(`/api/reportes/resumen?desde=${encodeURIComponent(new Date(inicioMes).toISOString())}&hasta=${encodeURIComponent(new Date(hasta).toISOString())}&offsetMinutos=${offset}`)
+      : Promise.resolve(null),
+    [rango],
+  )
+
   const bruta = d ? d.ventas - d.costo : 0
-  const neta = bruta - (d?.gastos ?? 0)
+  // enfoque de caja: los insumos se anotan como gasto, así que la utilidad es ventas menos todo lo pagado.
+  // El costo de lo vendido queda solo como referencia (no se resta otra vez).
+  const netaPeriodo = (d?.ventas ?? 0) - (d?.gastos ?? 0)
+  const acumulado = rango === 'hoy' && mes.datos ? mes.datos.ventas - mes.datos.gastos : null
+  const neta = acumulado ?? netaPeriodo
+  const notaNeta = acumulado === null
+    ? 'ventas menos gastos'
+    : netaPeriodo < 0
+      ? `acumulado del mes · hoy ${money(netaPeriodo, m)} pagado de ganancias anteriores`
+      : `acumulado del mes · hoy +${money(netaPeriodo, m)}`
 
   // un valor por día del rango (los días sin ventas cuentan 0)
   const serie = Array.from({ length: dias }, (_, i) => {
@@ -64,9 +84,9 @@ export default function Resumen({ moneda: m }: { moneda: string }) {
           <div className="grid grid-cols-12 gap-4 mb-4">
             <Kpi titulo="Ventas" valor={money(d.ventas, m)} nota={`${d.pedidos} pedidos`} />
             <Kpi titulo="Costo de lo vendido" valor={money(d.costo, m)} nota={`${pct(d.ventas ? (d.costo / d.ventas) * 100 : 0)} de las ventas`} />
-            <Kpi titulo="Ganancia bruta" valor={money(bruta, m)} nota={`margen ${pct(d.ventas ? (bruta / d.ventas) * 100 : 0)}`} tono="text-success" />
-            <Kpi titulo="Gastos" valor={money(d.gastos, m)} nota={`${d.cantGastos} registros`} />
-            <Kpi titulo="Utilidad neta" valor={money(neta, m)} nota="ganancia bruta menos gastos" fondo={neta >= 0 ? 'bg-success/10' : 'bg-destructive/10'} tono={neta >= 0 ? 'text-success' : 'text-destructive'} />
+            <Kpi titulo="Ganancia bruta" valor={money(bruta, m)} nota={`margen ${pct(d.ventas ? (bruta / d.ventas) * 100 : 0)} según tus costos`} tono="text-success" />
+            <Kpi titulo="Gastos" valor={money(d.gastos, m)} nota={`${d.cantGastos} ${d.cantGastos === 1 ? 'registro' : 'registros'} (insumos incluidos)`} />
+            <Kpi titulo={acumulado === null ? 'Utilidad neta' : 'Utilidad neta del mes'} valor={money(neta, m)} nota={notaNeta} fondo={neta >= 0 ? 'bg-success/10' : 'bg-destructive/10'} tono={neta >= 0 ? 'text-success' : 'text-destructive'} />
             <Kpi titulo="Ticket promedio" valor={money(d.pedidos ? d.ventas / d.pedidos : 0, m)} nota="por pedido" />
           </div>
 
