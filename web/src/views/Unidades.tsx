@@ -81,7 +81,7 @@ function descargarCsv(filas: UnidadesDia[], r: Rango) {
 }
 
 function Cambio({ ahora, antes, texto }: { ahora: number; antes: number; texto: string }) {
-  if (!antes) return <small className="text-muted-foreground">Sin ventas {texto} para comparar</small>
+  if (!antes) return <small className="text-muted-foreground">Sin ventas para comparar ({texto})</small>
   const p = (ahora / antes - 1) * 100
   const Flecha = p < 0 ? ArrowDown : ArrowUp
   return (
@@ -193,8 +193,8 @@ export default function Unidades({ menu }: { menu: Producto[] }) {
   const franjas = porFranja(filas)
   const horasTocada = tocada ? porFranja(tocada.filas).map((f) => ({ texto: f.texto, total: f.dias.reduce((a, b) => a + b, 0) })) : []
   const maxHora = Math.max(1, ...horasTocada.map((h) => h.total))
-  // se ordena por promedio: en 30 días puede haber cinco lunes y cuatro jueves
-  const veces = Array.from({ length: dias }, (_, i) => diaSemana(masDias(desde, i)))
+  // se ordena por promedio de los días abiertos: en 30 días puede haber cinco lunes y cuatro jueves, y alguno cerrado
+  const veces = [...new Set(delRango.map((f) => f.dia))].map((d) => diaSemana(deClave(d)))
   const porDia = NOMBRE_DIA
     .map((nombre, i) => ({ nombre, promedio: franjas.reduce((s, f) => s + f.dias[i], 0) / Math.max(1, veces.filter((d) => d === i).length) }))
     .sort((a, b) => b.promedio - a.promedio)
