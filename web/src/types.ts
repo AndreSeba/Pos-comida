@@ -362,9 +362,10 @@ export interface Resumen {
   porDia: { dia: string; total: number }[]
 }
 
-/** unidades de un producto vendidas en un día; dia = "2026-12-28" */
+/** unidades de un producto vendidas en una hora de un día; dia = "2026-12-28", hora = 0 a 23 */
 export interface UnidadesDia {
   dia: string
+  hora: number
   productoId: number
   nombre: string
   categoria: string

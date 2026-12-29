@@ -240,12 +240,13 @@ public class ReporteService(PosDbContext db) : IReporteService
 
         var offset = TimeSpan.FromMinutes(offsetMinutos);
         return filas
-            .GroupBy(f => (Dia: DateOnly.FromDateTime((f.Fecha + offset).UtcDateTime), f.ProductoId))
+            .Select(f => (Local: (f.Fecha + offset).UtcDateTime, f.ProductoId, f.Nombre, f.Cantidad))
+            .GroupBy(f => (Dia: DateOnly.FromDateTime(f.Local), f.Local.Hour, f.ProductoId))
             .Select(g =>
             {
                 var p = productos.GetValueOrDefault(g.Key.ProductoId);
-                return new UnidadesDiaDto(g.Key.Dia, g.Key.ProductoId, p?.Nombre ?? g.First().Nombre, p?.Categoria ?? "", g.Sum(f => f.Cantidad));
+                return new UnidadesDiaDto(g.Key.Dia, g.Key.Hour, g.Key.ProductoId, p?.Nombre ?? g.First().Nombre, p?.Categoria ?? "", g.Sum(f => f.Cantidad));
             })
-            .OrderBy(u => u.Dia).ThenBy(u => u.Nombre).ToList();
+            .OrderBy(u => u.Dia).ThenBy(u => u.Hora).ThenBy(u => u.Nombre).ToList();
     }
 }

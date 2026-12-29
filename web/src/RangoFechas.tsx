@@ -7,7 +7,7 @@ export interface Rango { desde: string; hasta: string }
 const MAX_DIAS = 366
 
 /** Desde / hasta con botón Aplicar: así no se consulta con una fecha a medio escribir. */
-export function RangoFechas({ valor, onAplicar }: { valor: Rango | null; onAplicar: (r: Rango) => void }) {
+export function RangoFechas({ valor, onAplicar, className = 'card shadow-sm mb-4 p-4' }: { valor: Rango | null; onAplicar: (r: Rango) => void; className?: string }) {
   const hoy = claveDia(new Date())
   const [desde, setDesde] = useState(valor?.desde ?? hoy)
   const [hasta, setHasta] = useState(valor?.hasta ?? hoy)
@@ -25,7 +25,7 @@ export function RangoFechas({ valor, onAplicar }: { valor: Rango | null; onAplic
 
   return (
     <form
-      className="card shadow-sm mb-4 p-4"
+      className={className}
       noValidate
       onSubmit={(e) => {
         e.preventDefault()

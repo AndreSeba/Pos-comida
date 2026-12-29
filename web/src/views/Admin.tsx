@@ -130,7 +130,7 @@ export default function Admin({ sesion, onSalir, onCaja }: { sesion: Sesion; onS
                       aria-current={activa ? 'page' : undefined}
                       className={cn(
                         'mb-0.5 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors',
-                        activa ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                        activa ? 'bg-primary/15 font-semibold text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                       )}
                     >
                       <Ico className="size-[18px] shrink-0" />

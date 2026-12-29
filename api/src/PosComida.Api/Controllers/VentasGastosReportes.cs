@@ -76,7 +76,7 @@ public class ReportesController(IReporteService svc) : ControllerBase
     public Task<ResumenDto> Resumen([FromQuery] DateTimeOffset desde, [FromQuery] DateTimeOffset hasta, [FromQuery] int offsetMinutos, CancellationToken ct) =>
         svc.ResumenAsync(desde, hasta, offsetMinutos, ct);
 
-    /// <summary>Unidades vendidas por día y producto; el front las suma por día, semana o mes y filtra por categoría o producto.</summary>
+    /// <summary>Unidades vendidas por día, hora y producto; el front las suma por día, semana o mes y filtra por categoría o producto.</summary>
     [HttpGet("unidades")]
     public Task<List<UnidadesDiaDto>> Unidades([FromQuery] DateTimeOffset desde, [FromQuery] DateTimeOffset hasta, [FromQuery] int offsetMinutos, CancellationToken ct) =>
         svc.UnidadesAsync(desde, hasta, offsetMinutos, ct);
