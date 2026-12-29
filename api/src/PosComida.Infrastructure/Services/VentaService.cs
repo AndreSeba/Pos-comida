@@ -225,4 +225,27 @@ public class ReporteService(PosDbContext db) : IReporteService
             ventas.Sum(v => v.Total), ventas.Sum(v => v.Costo), gastos.Sum(g => g.Monto), ventas.Count, gastos.Count,
             PorMetodo(MetodoPago.Efectivo), PorMetodo(MetodoPago.Qr), PorMetodo(MetodoPago.Tarjeta), top, porDia);
     }
+
+    public async Task<List<UnidadesDiaDto>> UnidadesAsync(DateTimeOffset desde, DateTimeOffset hasta, int offsetMinutos, CancellationToken ct)
+    {
+        // solo las columnas necesarias: el rango cubre varios meses de ventas
+        var filas = await (
+            from v in db.Ventas
+            where !v.Anulada && v.Fecha >= desde && v.Fecha < hasta
+            from i in v.Items
+            select new { v.Fecha, i.ProductoId, i.Nombre, i.Cantidad }).AsNoTracking().ToListAsync(ct);
+        // nombre y categoría actuales, para que renombrar un producto no lo parta en dos; si se borró, queda el nombre de la venta
+        var productos = await db.Productos.AsNoTracking()
+            .Select(p => new { p.Id, p.Nombre, p.Categoria }).ToDictionaryAsync(p => p.Id, ct);
+
+        var offset = TimeSpan.FromMinutes(offsetMinutos);
+        return filas
+            .GroupBy(f => (Dia: DateOnly.FromDateTime((f.Fecha + offset).UtcDateTime), f.ProductoId))
+            .Select(g =>
+            {
+                var p = productos.GetValueOrDefault(g.Key.ProductoId);
+                return new UnidadesDiaDto(g.Key.Dia, g.Key.ProductoId, p?.Nombre ?? g.First().Nombre, p?.Categoria ?? "", g.Sum(f => f.Cantidad));
+            })
+            .OrderBy(u => u.Dia).ThenBy(u => u.Nombre).ToList();
+    }
 }

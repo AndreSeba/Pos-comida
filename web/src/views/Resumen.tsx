@@ -2,10 +2,13 @@ import { useState } from 'react'
 import { api } from '../api'
 import type { Resumen as ResumenT } from '../types'
 import { Estado, useCarga } from '../ui'
-import { fechaCorta, inicioDia, money, pct } from '../util'
+import { claveDia, deClave, fechaCorta, inicioDia, money, pct } from '../util'
+import { RangoFechas, type Rango } from '../RangoFechas'
 import { Icono } from '../Icono'
 
 const DIA = 86_400_000
+/** con más días que esto, el gráfico agrupa por semana para que las barras se puedan leer */
+const MAX_BARRAS_DIA = 45
 
 function Kpi({ titulo, valor, nota, tono = '', fondo = '' }: { titulo: string; valor: string; nota: string; tono?: string; fondo?: string }) {
   return (
@@ -20,17 +23,23 @@ function Kpi({ titulo, valor, nota, tono = '', fondo = '' }: { titulo: string; v
 }
 
 export default function Resumen({ moneda: m }: { moneda: string }) {
-  const [rango, setRango] = useState<'hoy' | '7' | '30'>('hoy')
+  const [rango, setRango] = useState<'hoy' | '7' | '30' | 'fechas'>('hoy')
+  const [fechas, setFechas] = useState<Rango | null>(null)
   const hoy = inicioDia(Date.now())
-  const dias = rango === 'hoy' ? 1 : Number(rango)
-  const desde = hoy - (dias - 1) * DIA
-  const hasta = hoy + DIA
+  // al tocar «Fechas» se sigue viendo hoy hasta que se aplica un rango
+  const elegido = rango === 'fechas' ? fechas : null
+  const esHoy = rango === 'hoy' || (rango === 'fechas' && !fechas)
+  const dias = elegido
+    ? Math.round((deClave(elegido.hasta).getTime() - deClave(elegido.desde).getTime()) / DIA) + 1
+    : esHoy ? 1 : Number(rango)
+  const desde = elegido ? deClave(elegido.desde).getTime() : hoy - (dias - 1) * DIA
+  const hasta = desde + dias * DIA
   // offset del dispositivo respecto a UTC, en minutos (Bolivia: -240)
   const offset = -new Date().getTimezoneOffset()
 
   const r = useCarga(
     () => api.get<ResumenT>(`/api/reportes/resumen?desde=${encodeURIComponent(new Date(desde).toISOString())}&hasta=${encodeURIComponent(new Date(hasta).toISOString())}&offsetMinutos=${offset}`),
-    [rango],
+    [desde, hasta],
   )
   const d = r.datos
 
@@ -39,17 +48,17 @@ export default function Resumen({ moneda: m }: { moneda: string }) {
   const fh = new Date(hoy)
   const inicioMes = new Date(fh.getFullYear(), fh.getMonth(), 1).getTime()
   const mes = useCarga(
-    () => rango === 'hoy'
+    () => esHoy
       ? api.get<ResumenT>(`/api/reportes/resumen?desde=${encodeURIComponent(new Date(inicioMes).toISOString())}&hasta=${encodeURIComponent(new Date(hasta).toISOString())}&offsetMinutos=${offset}`)
       : Promise.resolve(null),
-    [rango],
+    [esHoy],
   )
 
   const bruta = d ? d.ventas - d.costo : 0
   // enfoque de caja: los insumos se anotan como gasto, así que la utilidad es ventas menos todo lo pagado.
   // El costo de lo vendido queda solo como referencia (no se resta otra vez).
   const netaPeriodo = (d?.ventas ?? 0) - (d?.gastos ?? 0)
-  const acumulado = rango === 'hoy' && mes.datos ? mes.datos.ventas - mes.datos.gastos : null
+  const acumulado = esHoy && mes.datos ? mes.datos.ventas - mes.datos.gastos : null
   const neta = acumulado ?? netaPeriodo
   const notaNeta = acumulado === null
     ? 'ventas menos gastos'
@@ -60,22 +69,32 @@ export default function Resumen({ moneda: m }: { moneda: string }) {
   // un valor por día del rango (los días sin ventas cuentan 0)
   const serie = Array.from({ length: dias }, (_, i) => {
     const ini = desde + i * DIA
-    const f = new Date(ini)
-    const clave = `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`
+    const clave = claveDia(new Date(ini))
     const real = d?.porDia.find((x) => x.dia.slice(0, 10) === clave)
     return { ini, total: real?.total ?? 0 }
   })
-  const maxDia = Math.max(1, ...serie.map((x) => x.total))
+  const porSemana = dias > MAX_BARRAS_DIA
+  const barras: { ini: number; fin: number; total: number }[] = []
+  for (const x of serie) {
+    const ultima = barras[barras.length - 1]
+    if (porSemana && ultima && new Date(x.ini).getDay() !== 1) {
+      ultima.fin = x.ini
+      ultima.total += x.total
+    } else barras.push({ ini: x.ini, fin: x.ini, total: x.total })
+  }
+  const maxBarra = Math.max(1, ...barras.map((x) => x.total))
 
   return (
     <>
       <div className="btn-group w-full mb-4" role="group" aria-label="Período">
-        {(['hoy', '7', '30'] as const).map((x) => (
+        {(['hoy', '7', '30', 'fechas'] as const).map((x) => (
           <button key={x} className={'btn btn-outline-primary' + (x === rango ? ' active' : '')} onClick={() => setRango(x)}>
-            {x === 'hoy' ? 'Hoy' : `${x} días`}
+            {x === 'hoy' ? 'Hoy' : x === 'fechas' ? 'Fechas' : `${x} días`}
           </button>
         ))}
       </div>
+
+      {rango === 'fechas' && <RangoFechas valor={fechas} onAplicar={setFechas} />}
 
       <Estado cargando={r.cargando && !d} error={r.error} onReintentar={r.recargar} />
 
@@ -92,12 +111,12 @@ export default function Resumen({ moneda: m }: { moneda: string }) {
 
           {dias > 1 && (
             <section className="card shadow-sm mb-4 p-4">
-              <h3 className="text-base font-semibold font-bold">Ventas por día</h3>
+              <h3 className="text-base font-semibold font-bold">{porSemana ? 'Ventas por semana' : 'Ventas por día'}</h3>
               <div className="barras">
-                {serie.map((x) => (
-                  <div key={x.ini} className="barra" title={`${fechaCorta(x.ini)}: ${money(x.total, m)}`}>
-                    <div className="b" style={{ height: `${(x.total / maxDia) * 100}%` }} />
-                    {dias <= 10 && <small>{fechaCorta(x.ini)}</small>}
+                {barras.map((x) => (
+                  <div key={x.ini} className="barra" title={`${fechaCorta(x.ini)}${x.fin > x.ini ? ` al ${fechaCorta(x.fin)}` : ''}: ${money(x.total, m)}`}>
+                    <div className="b" style={{ height: `${(x.total / maxBarra) * 100}%` }} />
+                    {barras.length <= 10 && <small>{fechaCorta(x.ini)}</small>}
                   </div>
                 ))}
               </div>

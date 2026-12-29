@@ -144,3 +144,5 @@ public record ResumenDto(
     decimal Ventas, decimal Costo, decimal Gastos, int Pedidos, int CantGastos,
     decimal Efectivo, decimal Qr, decimal Tarjeta,
     List<TopProductoDto> Top, List<VentaDiaDto> PorDia);
+/// <summary>Cuántas unidades de un producto salieron en un día (local del dispositivo). Sin ventas anuladas.</summary>
+public record UnidadesDiaDto(DateOnly Dia, int ProductoId, string Nombre, string Categoria, int Cantidad);

@@ -143,4 +143,5 @@ public interface IGastoService
 public interface IReporteService
 {
     Task<ResumenDto> ResumenAsync(DateTimeOffset desde, DateTimeOffset hasta, int offsetMinutos, CancellationToken ct);
+    Task<List<UnidadesDiaDto>> UnidadesAsync(DateTimeOffset desde, DateTimeOffset hasta, int offsetMinutos, CancellationToken ct);
 }

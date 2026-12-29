@@ -42,6 +42,15 @@ export const inicioDia = (ts: number) => {
   return d.getTime()
 }
 
+/** día local como "2026-12-28" (sirve para comparar y para <input type="date">) */
+export const claveDia = (f: Date) => `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`
+
+/** "2026-12-28" -> medianoche LOCAL de ese día (new Date("2026-12-28") sería medianoche UTC) */
+export const deClave = (c: string) => {
+  const [a, m, d] = c.split('-').map(Number)
+  return new Date(a, m - 1, d)
+}
+
 export const fechaCorta = (f: string | number) =>
   new Date(f).toLocaleDateString('es-BO', { day: '2-digit', month: 'short' })
 

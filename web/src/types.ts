@@ -361,3 +361,12 @@ export interface Resumen {
   top: { nombre: string; cantidad: number; total: number; ganancia: number }[]
   porDia: { dia: string; total: number }[]
 }
+
+/** unidades de un producto vendidas en un día; dia = "2026-12-28" */
+export interface UnidadesDia {
+  dia: string
+  productoId: number
+  nombre: string
+  categoria: string
+  cantidad: number
+}

@@ -1,5 +1,5 @@
 import {
-  BookOpen, Calculator, ChartColumn, KeyRound, Leaf, LogOut, Menu, PanelLeftClose, QrCode, Receipt, ScrollText, Settings, ShieldCheck, ShoppingBasket, UtensilsCrossed, Wallet, Users, X,
+  BookOpen, Calculator, ChartNoAxesColumnIncreasing, ChartColumn, KeyRound, Leaf, LogOut, Menu, PanelLeftClose, QrCode, Receipt, ScrollText, Settings, ShieldCheck, ShoppingBasket, UtensilsCrossed, Wallet, Users, X,
   type LucideIcon,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -11,6 +11,7 @@ import { Estado, Modal, useCarga, useMarca } from '../ui'
 import { FormCambiarClave } from './CambiarClave'
 import { BotonModo, LogoNegocio } from '../Personalizar'
 import Resumen from './Resumen'
+import Unidades from './Unidades'
 import Productos from './Productos'
 import Ingredientes from './Ingredientes'
 import Gastos from './Gastos'
@@ -26,6 +27,7 @@ import Mesas from './Mesas'
 /** cada pestaña se muestra si la persona tiene alguno de estos permisos; las pestañas se agrupan en secciones como en Gymkhana */
 const TABS: { id: string; label: string; icono: LucideIcon; permiso: string; grupo: string }[] = [
   { id: 'resumen', label: 'Resumen', icono: ChartColumn, permiso: 'reportes.ver', grupo: 'Negocio' },
+  { id: 'unidades', label: 'Unidades vendidas', icono: ChartNoAxesColumnIncreasing, permiso: 'reportes.ver', grupo: 'Negocio' },
   { id: 'ventas', label: 'Ventas', icono: Receipt, permiso: 'ventas.ver', grupo: 'Negocio' },
   { id: 'gastos', label: 'Gastos', icono: Wallet, permiso: 'gastos.gestionar', grupo: 'Negocio' },
   { id: 'productos', label: 'Productos', icono: UtensilsCrossed, permiso: 'productos.ver', grupo: 'Menú' },
@@ -181,6 +183,7 @@ export default function Admin({ sesion, onSalir, onCaja }: { sesion: Sesion; onS
             />
           )}
           {catalogo && tab === 'resumen' && <Resumen moneda={catalogo.config.moneda} />}
+          {catalogo && tab === 'unidades' && <Unidades menu={catalogo.productos} />}
           {catalogo && tab === 'productos' && <Productos cat={catalogo} />}
           {catalogo && tab === 'carta' && <CartaAdmin cat={catalogo} />}
           {catalogo && tab === 'mesas' && <Mesas cat={catalogo} />}
